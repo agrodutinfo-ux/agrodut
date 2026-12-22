@@ -17,7 +17,7 @@ const Pic = ({ src, alt, className }) => src ? <img src={img(src)} alt={alt || "
 const Ext = ({ href, children, className }) => safeLink(href) ? <a href={href} target="_blank" rel="noreferrer" className={className}>{children}</a> : <div className={className}>{children}</div>;
 const Grid = ({ children }) => <div className="flex flex-wrap justify-center gap-6">{[children].flat().filter(Boolean).map((c, i) => <Reveal key={c.key || i} delay={(i % 3) * 100} className="w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]">{c}</Reveal>)}</div>;
 const ICONS = { arena: "🎮", resources: "📖", courses: "📚", competitions: "🏆", members: "🤝", events: "🔬", notices: "📢", gallery: "📸", about: "🪐", contact: "✉️", join: "🚀", privacy: "🔒", terms: "📜" };
-const Empty = () => <div className="py-14 text-center"><p className="text-6xl">🛰️</p><p className="mt-3 font-display text-xl font-bold">{t("নতুন কিছু আসছে — সাথে থাকো!")}</p></div>;
+const Empty = () => <div className="py-14 text-center"><p className="text-6xl">🛰️</p><p className="mt-3 font-display text-xl font-bold">{t("নতুন কিছু আসছে, সাথেই থাকো!")}</p></div>;
 
 function Photos({ list, className }) {
   const [at, setAt] = useState(null), n = list.length;
@@ -199,7 +199,7 @@ function Home({ d, s }) {
           <div className="ag-in">
             <p className="font-display font-bold text-[var(--color-marigold)]">✦ {t("অগ্রদূত | AGRODUT")}</p>
             <h1 className="mt-3 text-4xl font-extrabold leading-tight md:text-6xl">{s.heroTitle || "তোমার শিখনে সর্বক্ষণ"}</h1>
-            <p className="mt-5 max-w-xl text-lg opacity-90">{s.heroText || "কোর্স, প্রতিযোগিতা ও শিক্ষামূলক কার্যক্রম — সব এক জায়গায়।"}</p>
+            <p className="mt-5 max-w-xl text-lg opacity-90">{s.heroText || "স্বপ্ন থেকে সাফল্যের যাত্রা"}</p>
             <div className="mt-8 flex flex-wrap justify-center gap-3 md:justify-start"><Link to="/courses" className={btn + " hover:scale-105"}>{s.exploreText || "Explore Programs"}</Link><Link to="/join" className="rounded-full border-2 px-5 py-2 font-bold transition hover:bg-white hover:text-[var(--color-ink)]">{s.joinText || "Join Agrodut"}</Link></div>
           </div>
           <div className="ag-orbit">
@@ -211,7 +211,7 @@ function Home({ d, s }) {
       <Marquee text={s.marquee || "অলিম্পিয়াড, কুইজ, প্রতিযোগিতা, বিতর্ক ও উদ্ভাবন, একাডেমিক সহায়তা, তোমার শিখনে সর্বক্ষণ"} />
       <div className="mx-auto max-w-6xl space-y-20 px-4 py-16">
         <Pillars t={t} />
-        <Reveal><div className="ar text-center"><p className="text-5xl">🎮</p><h2 className="mt-2 text-3xl font-extrabold">{t("অগ্রদূত গেম অ্যারেনা")}</h2><p className="my-3">{t("কুইজ, ম্যাথ স্প্রিন্ট আর মেমোরি গেম — খেলতে খেলতে শেখো।")}</p><Link to="/arena" className={btn + " hover:scale-105"}>{t("এখনই খেলো")}</Link></div></Reveal>
+        <Reveal><div className="ar text-center"><p className="text-5xl">🎮</p><h2 className="mt-2 text-3xl font-extrabold">{t("অগ্রদূত গেম অ্যারেনা")}</h2><p className="my-3">{t("কুইজ, ম্যাথ স্প্রিন্ট আর মেমোরি গেম। খেলতে খেলতে শেখো।")}</p><Link to="/arena" className={btn + " hover:scale-105"}>{t("এখনই খেলো")}</Link></div></Reveal>
         {sorted(d.sections).map((sec) => blocks[sec.key] ? <section key={sec.id}><Reveal className="mb-8 text-center"><h2 className="ag-head text-3xl font-extrabold">{t(sec.title)}</h2></Reveal>{blocks[sec.key]}</section> : null)}
         <Journey t={t} />
         <Reveal><Install t={t} /></Reveal>
