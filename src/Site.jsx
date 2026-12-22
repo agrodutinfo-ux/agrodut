@@ -1,0 +1,250 @@
+import { Fragment, useEffect, useRef, useState } from "react";
+import { Link, NavLink, useLocation } from "react-router-dom";
+import Loader from "./components/Loader";
+import { call, img, safeLink, sorted } from "./lib/api";
+import { fileToDataUrl } from "./lib/image";
+
+const NAV = [["/", "Home"], ["/competitions", "Competitions"], ["/courses", "Courses"], ["/members", "Members"], ["/events", "Events"], ["/notices", "Notices"], ["/gallery", "Gallery"], ["/about", "About Us"], ["/contact", "Contact"]];
+let TEXT = {};
+const t = (x) => TEXT[x] || x;
+const btn = "inline-block rounded-full bg-[var(--color-marigold)] px-5 py-2 font-display font-bold text-[var(--color-ink-dark)] transition hover:brightness-110 disabled:opacity-50";
+const Pic = ({ src, alt, className }) => src ? <img src={img(src)} alt={alt || ""} loading="lazy" className={className} onError={(e) => (e.target.style.visibility = "hidden")} /> : null;
+const Ext = ({ href, children, className }) => safeLink(href) ? <a href={href} target="_blank" rel="noreferrer" className={className}>{children}</a> : <div className={className}>{children}</div>;
+const Grid = ({ children }) => <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{children}</div>;
+
+function Photos({ list, className }) {
+  const [at, setAt] = useState(null), n = list.length;
+  useEffect(() => {
+    if (at === null) return;
+    const key = (e) => e.key === "Escape" ? setAt(null) : e.key === "ArrowRight" ? setAt((at + 1) % n) : e.key === "ArrowLeft" && setAt((at + n - 1) % n);
+    window.addEventListener("keydown", key); return () => window.removeEventListener("keydown", key);
+  }, [at, n]);
+  return <>
+    <div className={className}>{list.map((p, i) => <button key={i} onClick={() => setAt(i)}><Pic src={p.src} alt={p.title} className="aspect-square w-full rounded-xl object-cover" /></button>)}</div>
+    {at !== null && list[at] && <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-3 bg-black/90 p-4 text-white">
+      <Pic src={list[at].src} alt={list[at].title} className="max-h-[75vh] max-w-full object-contain" /><p>{list[at].title}</p>
+      <div className="flex gap-8 text-3xl"><button aria-label="আগের" onClick={() => setAt((at + n - 1) % n)}>‹</button><button aria-label="বন্ধ" onClick={() => setAt(null)}>✕</button><button aria-label="পরের" onClick={() => setAt((at + 1) % n)}>›</button></div>
+    </div>}
+  </>;
+}
+
+function Games() {
+  const make = () => { const a = 1 + Math.floor(Math.random() * 9), d = 2 + Math.floor(Math.random() * 8), k = Math.floor(Math.random() * 3);
+    const seq = [0, 1, 2, 3, 4].map((i) => k === 0 ? a + d * i : k === 1 ? a * 2 ** i : (a + i) ** 2);
+    return { q: "পরের সংখ্যা কত? " + seq.slice(0, 4).join(", "), a: String(seq[4]) }; };
+  const word = () => { const w = ["SCIENCE", "PLANET", "ENERGY", "ROBOT", "OXYGEN", "NUMBER", "GALAXY"][Math.floor(Math.random() * 7)];
+    let m = w; while (m === w) m = [...w].sort(() => Math.random() - 0.5).join("");
+    return { q: "অক্ষর সাজিয়ে শব্দ বানাও: " + m, a: w }; };
+  const [g, setG] = useState(make), [v, setV] = useState(""), [msg, setMsg] = useState("");
+  const next = (f) => { setG(f()); setV(""); setMsg(""); };
+  return <div className="space-y-2 rounded-3xl bg-white p-5 shadow-sm"><b>{t("ব্রেইন গেম")}</b><p>{g.q}</p>
+    <form onSubmit={(e) => { e.preventDefault(); setMsg(v.trim().toUpperCase() === g.a ? "✓ সঠিক!" : "আবার চেষ্টা করো"); }}><input className="input" value={v} onChange={(e) => setV(e.target.value)} aria-label="উত্তর" /><button className={btn + " mt-2"}>যাচাই</button></form>
+    <p>{msg}</p><div className="flex gap-4 text-sm underline"><button onClick={() => next(make)}>প্যাটার্ন</button><button onClick={() => next(word)}>শব্দ ধাঁধা</button><button onClick={() => setMsg("উত্তর: " + g.a)}>উত্তর দেখো</button></div></div>;
+}
+
+function Newsletter() {
+  const [email, setEmail] = useState(""), [msg, setMsg] = useState(""), [busy, setBusy] = useState(false);
+  return <form className="mx-auto flex max-w-md flex-wrap justify-center gap-2" onSubmit={async (e) => { e.preventDefault(); setBusy(true);
+    try { await call({ action: "submit", form: "newsletter", values: { "ইমেইল": email } }); setMsg("ইমেইল তালিকায় যোগ হয়েছে।"); setEmail(""); } catch (x) { setMsg(x.message); } setBusy(false); }}>
+    <input type="email" required className="input !w-60 text-[var(--color-text)]" placeholder={t("আপডেট পেতে ইমেইল দিন")} value={email} onChange={(e) => setEmail(e.target.value)} />
+    <button className={btn} disabled={busy}>{t("যোগ দিন")}</button><p role="status" className="w-full">{msg}</p>
+  </form>;
+}
+
+const daysLeft = (d) => Math.round((new Date(d) - new Date(new Date().toLocaleDateString("en-CA"))) / 864e5);
+
+function Card({ x, label }) {
+  return (
+    <article className="overflow-hidden rounded-3xl border border-[var(--color-paper-line)] bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
+      <Pic src={x.image} alt={x.title} className="aspect-[4/3] w-full object-cover" />
+      <div className="space-y-2 p-5">
+        <p className="text-xs font-bold text-[var(--color-marigold-dark)]">{[x.designation, x.category, x.status, x.registration, x.date, x.year, x.location].filter(Boolean).join(" · ")}</p>
+        <h3 className="font-display text-xl font-bold">{x.title}</h3>
+        <p className="text-sm">{x.text}</p>
+        {x.photos && <Photos className="grid grid-cols-4 gap-2" list={x.photos.split("\n").filter(Boolean).map((src) => ({ src, title: x.title }))} />}
+        {x.deadline && <p className="text-sm">{t("শেষ তারিখ")}: {x.deadline}{daysLeft(x.deadline) >= 0 && <b className="ml-2 rounded-full bg-[var(--color-marigold)] px-2 py-0.5">{daysLeft(x.deadline) ? daysLeft(x.deadline).toLocaleString("bn-BD") + " দিন বাকি" : "আজই শেষ দিন"}</b>}</p>}
+        {x.details && <details><summary className="cursor-pointer text-sm font-bold">বিস্তারিত</summary><p className="whitespace-pre-wrap text-sm">{x.details}</p></details>}
+        {safeLink(x.url) && <Ext href={x.url} className={btn}>{t(label || "দেখুন")}</Ext>}
+      </div>
+    </article>
+  );
+}
+
+function Carousel({ items }) {
+  const [i, setI] = useState(0), [pause, setPause] = useState(false), x0 = useRef(0);
+  const n = items.length, at = i % n, move = (d) => setI((at + d + n) % n);
+  useEffect(() => {
+    if (pause || n < 2) return;
+    const t = setTimeout(() => move(1), (Number(items[at].duration) || 4) * 1000);
+    return () => clearTimeout(t);
+  }, [at, pause, n]);
+  return (
+    <div className="mx-auto max-w-sm" onPointerEnter={(e) => e.pointerType === "mouse" && setPause(true)} onPointerLeave={(e) => e.pointerType === "mouse" && setPause(false)}
+      onTouchStart={(e) => { setPause(true); x0.current = e.touches[0].clientX; }}
+      onTouchEnd={(e) => { const d = e.changedTouches[0].clientX - x0.current; if (Math.abs(d) > 40) move(d < 0 ? 1 : -1); setPause(false); }}>
+      <div className="aspect-[4/5] overflow-hidden rounded-3xl bg-white/10 shadow-2xl">
+        <div className="flex h-full transition-transform duration-700" style={{ transform: `translateX(-${at * 100}%)` }}>
+          {items.map((p) => <Ext key={p.id} href={p.url} className="h-full w-full shrink-0"><Pic src={p.image} alt={p.title} className="h-full w-full object-contain" /></Ext>)}
+        </div>
+      </div>
+      <p className="mt-3 text-center font-display font-bold">{items[at].title}</p>
+      <p className="text-center text-sm opacity-80">{items[at].text}</p>
+      <div className="mt-2 flex items-center justify-center gap-2">
+        <button onClick={() => move(-1)} aria-label="আগের" className="px-3 text-2xl">‹</button>
+        {items.map((p, j) => <button key={p.id} aria-label={"পোস্টার " + (j + 1)} onClick={() => setI(j)} className={`h-2 rounded-full transition-all ${j === at ? "w-6 bg-[var(--color-marigold)]" : "w-2 bg-current opacity-40"}`} />)}
+        <button onClick={() => move(1)} aria-label="পরের" className="px-3 text-2xl">›</button>
+      </div>
+    </div>
+  );
+}
+
+function Corner({ d }) {
+  const today = new Date().toLocaleDateString("en-CA");
+  const latest = (a) => [...a].filter((x) => !x.date || x.date <= today).sort((a, b) => (b.date || "").localeCompare(a.date || ""))[0];
+  const c = latest(d.challenges), f = latest(d.facts);
+  const [pick, setPick] = useState(""), [topic, setTopic] = useState(null);
+  const box = "space-y-2 rounded-3xl bg-white p-5 shadow-sm";
+  return (
+    <Grid>
+      {c && <div className={box}><b>{t("ডেইলি ব্রেইন চ্যালেঞ্জ")}</b><p>{c.title}</p>
+        {(c.options || "").split("\n").filter(Boolean).map((o) => <button key={o} disabled={!!pick} onClick={() => setPick(o)} className={`block w-full rounded-xl border p-2 text-left ${pick && o.trim() === c.answer?.trim() ? "border-[var(--color-greenpen)] bg-green-50" : pick === o ? "border-[var(--color-redpen)]" : ""}`}>{o}</button>)}
+        {pick && <p className="text-sm">সঠিক উত্তর: <b>{c.answer}</b>। {c.details}</p>}</div>}
+      {f && <div className={box}><b>{t("ফ্যাক্ট অফ দ্য ডে")}</b><p>{f.text}</p></div>}
+      <Games />
+      {d.topics.length > 0 && <div className={box}><b>{t("ব্রেইনস্টর্মিং")}</b><p>{topic ? `${topic.title} (${topic.category || ""})` : "একটা টপিক নিয়ে ভাবতে প্রস্তুত?"}</p><button className={btn} onClick={() => setTopic(d.topics[Math.floor(Math.random() * d.topics.length)])}>{t("নতুন টপিক")}</button></div>}
+    </Grid>
+  );
+}
+
+function Form({ d, form }) {
+  const fields = sorted(d.fields.filter((f) => f.form === form));
+  const [v, setV] = useState({}), [busy, setBusy] = useState(false), [msg, setMsg] = useState("");
+  async function send(e) {
+    e.preventDefault(); setBusy(true); setMsg("");
+    try { await call({ action: "submit", form, values: v }); setMsg(t("✓ সফলভাবে জমা হয়েছে। ধন্যবাদ!")); setV({}); e.target.reset(); }
+    catch (x) { setMsg(x.message); }
+    setBusy(false);
+  }
+  return (
+    <form onSubmit={send} className="mx-auto max-w-xl space-y-4 rounded-3xl bg-white p-6 shadow-sm">
+      {fields.map((f) => {
+        const p = { className: "input", required: f.required, placeholder: f.placeholder, value: v[f.label] || "", onChange: (e) => setV({ ...v, [f.label]: e.target.value }) };
+        const opts = (f.options || "").split(",").map((s) => s.trim()).filter(Boolean);
+        return (
+          <label key={f.id} className="block font-bold">{f.label}{f.required && " *"}
+            {f.help && <small className="block font-normal">{f.help}</small>}
+            {f.type === "file" ? <input type="file" className="input" required={f.required} accept="image/jpeg,image/png,application/pdf" onChange={(e) => {
+              const file = e.target.files[0];
+              if (!file) return setV((o) => ({ ...o, [f.label]: undefined }));
+              if (file.size > 2e6) { e.target.value = ""; return setMsg("ফাইল ২ MB-এর কম হতে হবে"); }
+              fileToDataUrl(file).then((u) => setV((o) => ({ ...o, [f.label]: { name: file.name, type: file.type, data: u.split(",")[1] } })));
+            }} />
+            : f.type === "textarea" ? <textarea rows="4" {...p} />
+            : f.type === "select" ? <select {...p}><option value="">বাছুন</option>{opts.map((o) => <option key={o}>{o}</option>)}</select>
+            : f.type === "radio" || f.type === "checkbox" ? <span className="flex flex-wrap gap-3 font-normal">{(opts.length ? opts : ["হ্যাঁ"]).map((o) => {
+              const cur = (v[f.label] || "").split(", ").filter(Boolean), box = f.type === "checkbox";
+              return <span key={o}><input type={f.type} name={f.id} required={f.required && (!box || !cur.length)} checked={cur.includes(o)} onChange={() => setV({ ...v, [f.label]: box ? (cur.includes(o) ? cur.filter((c) => c !== o) : [...cur, o]).join(", ") : o })} /> {o}</span>;
+            })}</span>
+            : <input type={f.type} {...p} />}
+          </label>
+        );
+      })}
+      <button className={btn} disabled={busy || !fields.length}>{t(busy ? "পাঠানো হচ্ছে…" : "জমা দিন")}</button>
+      {msg && <p role="status" className="font-bold">{msg}</p>}
+    </form>
+  );
+}
+
+function Listing({ items, label }) {
+  const [q, setQ] = useState(""), [cat, setCat] = useState("");
+  const chips = [...new Set(items.flatMap((x) => [x.category, x.status, x.featured && "Featured"]).filter(Boolean))];
+  const list = items.filter((x) => (!cat || [x.category, x.status, x.featured && "Featured"].includes(cat)) && `${x.title} ${x.text} ${x.details}`.toLowerCase().includes(q.toLowerCase()));
+  return (
+    <div className="space-y-4">
+      <input className="input" placeholder="খুঁজুন…" value={q} onChange={(e) => setQ(e.target.value)} />
+      <div className="flex flex-wrap gap-2">{["", ...chips].map((c) => <button key={c} onClick={() => setCat(c)} className={`rounded-full border px-3 py-1 text-sm ${cat === c ? "bg-[var(--color-ink)] text-white" : ""}`}>{c || "সব"}</button>)}</div>
+      {list.length ? <Grid>{list.map((x) => <Card key={x.id} x={x} label={label} />)}</Grid> : <p>এখনো কিছু নেই।</p>}
+    </div>
+  );
+}
+
+function Home({ d, s }) {
+  const featured = [...d.courses, ...d.competitions].filter((x) => x.featured);
+  const cards = (a) => a.length ? <Grid>{a.map((x) => <Card key={x.id} x={x} />)}</Grid> : null;
+  const more = (to, el) => el && <>{el}<Link to={to} className="mt-4 inline-block font-bold underline">{t("View All")} →</Link></>;
+  const blocks = {
+    posters: d.posters.length > 0 && <div className="rounded-3xl bg-[var(--color-ink)] p-6 text-white"><Carousel items={sorted(d.posters)} /></div>,
+    featured: featured.length > 0 && <>{cards(sorted(featured))}<p className="mt-4 flex gap-6 font-bold underline"><Link to="/courses">{t("Courses")} →</Link><Link to="/competitions">{t("Competitions")} →</Link></p></>,
+    stats: d.stats.length > 0 && <div className="grid grid-cols-2 gap-4 md:grid-cols-5">{sorted(d.stats).map((x) => <div key={x.id} className="rounded-2xl bg-white p-4 text-center"><b className="font-display text-3xl text-[var(--color-marigold-dark)]">{x.value || "—"}</b><p>{x.title}</p></div>)}</div>,
+    team: more("/members", cards(sorted(d.members.filter((x) => x.featured)))),
+    events: more("/events", cards(d.events.filter((x) => x.status !== "Completed").slice(0, 3))),
+    notices: more("/notices", cards([...d.notices].sort((a, b) => !!b.featured - !!a.featured || (b.date || "").localeCompare(a.date || "")).slice(0, 3))),
+    corner: <Corner d={d} />,
+    hall: cards(sorted(d.hall)),
+    partners: cards(sorted(d.partners)),
+    faq: d.faq.length > 0 && sorted(d.faq).map((x) => <details key={x.id} className="mb-2 rounded-xl bg-white p-4"><summary className="font-bold">{x.title}</summary><p>{x.details}</p></details>),
+  };
+  return (
+    <>
+      <section className="bg-gradient-to-br from-[var(--color-ink-dark)] to-[var(--color-ink)] bg-cover px-4 py-20 text-center text-white" style={s.heroImage ? { backgroundImage: `linear-gradient(#0a2b2cd9,#0f3d3ed9),url(${img(s.heroImage)})` } : {}}>
+        <img src={s.logo ? img(s.logo) : "/images/logo.jpg"} alt="অগ্রদূত" className="mx-auto h-28 w-28 rounded-full ring-4 ring-[var(--color-marigold)]" />
+        <h1 className="mx-auto mt-6 max-w-3xl font-display text-4xl font-extrabold md:text-6xl">{s.heroTitle}</h1>
+        <p className="mx-auto mt-4 max-w-xl opacity-90">{s.heroText}</p>
+        <div className="mt-8 flex flex-wrap justify-center gap-3"><Link to="/courses" className={btn}>{s.exploreText || "Explore Programs"}</Link><Link to="/join" className="rounded-full border-2 px-5 py-2 font-bold">{s.joinText || "Join Agrodut"}</Link></div>
+      </section>
+      <div className="mx-auto max-w-6xl space-y-14 px-4 py-12">
+        {sorted(d.sections).map((sec) => blocks[sec.key] ? <section key={sec.id}><h2 className="mb-5 font-display text-3xl font-bold">{t(sec.title)}</h2>{blocks[sec.key]}</section> : null)}
+      </div>
+    </>
+  );
+}
+
+export default function Site() {
+  const { pathname } = useLocation();
+  const [d, setD] = useState(null), [err, setErr] = useState(""), [open, setOpen] = useState(false);
+  const load = () => { setErr("");
+    const preview = window.location.search.includes("preview");
+    if (!preview) try { const old = JSON.parse(localStorage.getItem("agrodut_data")); if (old?.sections) setD(old); } catch { /* ক্যাশ নেই */ } call().then((data) => {
+    const p = window.location.search.includes("preview") && JSON.parse(localStorage.getItem("agrodut_preview") || "null");
+    if (p) data[p.collection] = p.collection === "settings" ? [p.item] : [p.item, ...data[p.collection].filter((x) => x.id !== p.item.id)];
+    setD(data);
+    if (!p) try { localStorage.setItem("agrodut_data", JSON.stringify(data)); } catch { /* জায়গা নেই */ }
+  }).catch((e) => setErr(e.message)); };
+  useEffect(load, []);
+  useEffect(() => { setOpen(false); window.scrollTo(0, 0); const n = NAV.find((x) => x[0] === pathname); document.title = (n && pathname !== "/" ? n[1] + " — " : "") + "অগ্রদূত | AGRODUT"; }, [pathname]);
+  useEffect(() => { const x = d?.settings[0]?.seoDescription; if (x) document.querySelector('meta[name="description"]').content = x; }, [d]);
+  if (err && !d) return <div className="p-10 text-center"><p>{err}</p><button className={btn} onClick={load}>আবার চেষ্টা</button></div>;
+  if (!d) return <Loader full />;
+  const s = d.settings[0] || {}, key = pathname.slice(1);
+  const pages = sorted(d.pages.filter((p) => p.slug === key));
+  TEXT = Object.fromEntries((s.texts || "").split("\n").filter((l) => l.includes("=")).map((l) => [l.slice(0, l.indexOf("=")).trim(), l.slice(l.indexOf("=") + 1).trim()]));
+  let body;
+  if (!key) body = <Home d={d} s={s} />;
+  else if (["courses", "competitions", "members", "events", "notices"].includes(key)) body = <Listing key={key} items={sorted(d[key])} label={key === "courses" ? "কোর্স দেখুন" : key === "competitions" ? "প্রতিযোগিতা দেখুন" : ""} />;
+  else if (key === "gallery") body = <div className="space-y-8">{[...new Set(d.gallery.map((x) => x.category || "অন্যান্য"))].map((c) => <section key={c}><h2 className="mb-3 font-display text-xl font-bold">{c}</h2><Photos className="grid grid-cols-2 gap-3 md:grid-cols-4" list={sorted(d.gallery).filter((x) => (x.category || "অন্যান্য") === c).map((x) => ({ src: x.image, title: x.title }))} /></section>)}</div>;
+  else if (key === "join") body = <Form key={key} d={d} form="join" />;
+  else if (key === "contact") body = <div className="space-y-6"><div className="flex flex-wrap justify-center gap-4 font-bold">{s.email && <a href={"mailto:" + s.email}>{s.email}</a>}{s.phone && <a href={"tel:" + s.phone}>{s.phone}</a>}{[["Facebook", s.facebook], ["YouTube", s.youtube], ["অন্যান্য", s.otherSocial]].map(([l, u]) => safeLink(u) && <Ext key={l} href={u} className="underline">{l}</Ext>)}</div><Form key={key} d={d} form="contact" /></div>;
+  else if (pages.length) body = <div className="space-y-10">{pages.map((page) => <article key={page.id} className="space-y-4"><Pic src={page.image} className="w-full rounded-3xl" /><h2 className="font-display text-2xl font-bold">{page.title}</h2><p className="whitespace-pre-wrap">{page.details}</p></article>)}</div>;
+  else if (["about", "privacy", "terms"].includes(key)) body = <p>শীঘ্রই আসছে।</p>;
+  else body = <div className="py-16 text-center"><h2 className="font-display text-6xl font-bold">৪০৪</h2><p>পেজটি পাওয়া যায়নি।</p><Link to="/" className={btn}>হোমে ফিরুন</Link></div>;
+  return (
+    <div className="flex min-h-screen flex-col font-body">
+      <header className="sticky top-0 z-40 border-b border-[var(--color-paper-line)] bg-[var(--color-paper)]/95 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-3">
+          <Link to="/" className="mr-auto flex items-center gap-2 font-display font-bold"><img src={s.logo ? img(s.logo) : "/images/logo.jpg"} alt="" className="h-10 w-10 rounded-full" />অগ্রদূত</Link>
+          <Link to="/join" className={btn + " text-sm xl:order-last"}>{t("Join Agrodut")}</Link>
+          <button className="text-2xl xl:hidden" aria-label="মেনু" aria-expanded={open} onClick={() => setOpen(!open)}>☰</button>
+          <nav className={`${open ? "flex" : "hidden"} w-full flex-col gap-3 text-sm font-bold xl:flex xl:w-auto xl:flex-row`}>{NAV.filter((x) => !["/competitions", "/courses"].includes(x[0])).map(([to, l], i) => <Fragment key={to}>{i === 1 && <details key={pathname} className="relative"><summary className="cursor-pointer">{t("Programs")}</summary><div className="flex flex-col gap-2 rounded-xl bg-white p-3 xl:absolute xl:shadow-lg"><NavLink to="/competitions">{t("Competitions")}</NavLink><NavLink to="/courses">{t("Courses")}</NavLink></div></details>}<NavLink key={to} to={to} end className={({ isActive }) => (isActive ? "text-[var(--color-marigold-dark)] underline underline-offset-8" : "")}>{t(l)}</NavLink></Fragment>)}</nav>
+        </div>
+      </header>
+      <main className="flex-1">{key ? <div className="mx-auto max-w-6xl px-4 py-10"><h1 className="mb-6 font-display text-3xl font-bold">{t(NAV.find((x) => x[0] === pathname)?.[1] || "")}</h1>{body}</div> : body}</main>
+      <button aria-label="উপরে যান" onClick={() => window.scrollTo({ top: 0 })} className="fixed bottom-4 right-4 z-30 h-11 w-11 rounded-full bg-[var(--color-ink)] text-xl text-white shadow-lg">↑</button>
+      <footer className="space-y-2 bg-[var(--color-ink)] px-4 py-8 text-center text-sm text-white">
+        <p>{s.footerText}</p>
+        <Newsletter />
+        <p className="flex justify-center gap-4"><Link to="/contact">Contact</Link><Link to="/privacy">Privacy Policy</Link><Link to="/terms">Terms</Link></p>
+        <p>© {new Date().getFullYear()} অগ্রদূত | AGRODUT</p>
+      </footer>
+    </div>
+  );
+}
