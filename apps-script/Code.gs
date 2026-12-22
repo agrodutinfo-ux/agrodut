@@ -1,5 +1,5 @@
 // অগ্রদূত API — Google Sheet-এর Apps Script। প্রথমে একবার setup() চালান।
-const COLS = ["settings","sections","posters","courses","competitions","members","events","notices","gallery","hall","stats","challenges","facts","topics","faq","partners","pages","fields"];
+const COLS = ["settings","sections","posters","courses","competitions","members","events","notices","gallery","hall","stats","challenges","facts","topics","faq","partners","pages","fields","quizzes","resources"];
 const PRIVATE = ["submissions","admins","logs"];
 const SEC = [["posters","পোস্টার"],["featured","বিশেষ প্রোগ্রাম"],["stats","এক নজরে অগ্রদূত"],["team","আমাদের টিম"],["events","আসন্ন ইভেন্ট"],["notices","সর্বশেষ নোটিশ"],["corner","ইন্টার‌্যাক্টিভ কর্নার"],["hall","হল অফ ফেম"],["partners","সহযোগী"],["faq","সাধারণ জিজ্ঞাসা"]];
 
@@ -33,6 +33,16 @@ function setup() {
   if (!list_("settings").length) put_("settings", { heroTitle: "তোমার শিখনে সর্বক্ষণ", heroText: "কোর্স, প্রতিযোগিতা ও শিক্ষামূলক কার্যক্রম — সব এক জায়গায়।", active: true });
   if (!list_("fields").length) [["join","পূর্ণ নাম","text"],["join","মোবাইল নম্বর","tel"],["join","ইমেইল","email"],["join","কেন যোগ দিতে চাও?","textarea"],["contact","পূর্ণ নাম","text"],["contact","মোবাইল নম্বর","tel"],["contact","ইমেইল","email"],["contact","বার্তা","textarea"]]
     .forEach((f, i) => put_("fields", { form: f[0], label: f[1], type: f[2], required: true, order: i + 1, active: true }));
+}
+
+// পাসওয়ার্ড ভুলে গেলে এডিটর থেকে এটা Run করুন, তারপর Execution log দেখুন
+function resetPassword() {
+  const a = list_("admins").find(x => x.username === "superadmin") || { username: "superadmin" };
+  const pw = Utilities.getUuid().slice(0, 10);
+  a.role = "super";
+  put_("admins", makeAdmin_(a, pw));
+  CacheService.getScriptCache().remove("try_superadmin");
+  Logger.log("username: superadmin | password: " + pw);
 }
 
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }

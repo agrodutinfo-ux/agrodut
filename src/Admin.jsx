@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
+import ThemeToggle from "./Theme";
 import Loader from "./components/Loader";
 import { call, img } from "./lib/api";
 import { fileToDataUrl, compressImage } from "./lib/image";
@@ -21,6 +22,7 @@ export function Login() {
   return (
     <form onSubmit={go} className="mx-auto mt-24 max-w-sm space-y-3 p-4">
       <h1 className="font-display text-2xl font-bold">অগ্রদূত অ্যাডমিন</h1>
+      <ThemeToggle />
       <input className="input" placeholder="ইউজারনেম" required onChange={(e) => setF({ ...f, username: e.target.value })} />
       <input className="input" type="password" placeholder="পাসওয়ার্ড" required onChange={(e) => setF({ ...f, password: e.target.value })} />
       {err && <p className="text-[var(--color-redpen)]">{err}</p>}
@@ -83,7 +85,7 @@ export default function Admin() {
   }
   function preview() {
     localStorage.setItem("agrodut_preview", JSON.stringify({ collection, item: { ...edit, id: edit.id || "preview", active: true } }));
-    const path = ["courses", "competitions", "members", "events", "notices", "gallery"].includes(tab) ? tab : tab === "pages" ? edit.slug || "about" : "";
+    const path = ["courses", "competitions", "members", "events", "notices", "gallery", "resources"].includes(tab) ? tab : tab === "pages" ? edit.slug || "about" : tab === "quizzes" ? "arena" : "";
     window.open(`/${path}?preview`, "_blank");
   }
   function exportCsv() {
@@ -99,6 +101,7 @@ export default function Admin() {
   return (
     <div className="min-h-screen md:flex font-body">
       <aside className="flex gap-1 overflow-x-auto bg-[var(--color-ink)] p-3 text-white md:w-60 md:shrink-0 md:flex-col">
+        <ThemeToggle />
         {menu.map(([k, l]) => <button key={k} onClick={() => setTab(k)} className={`whitespace-nowrap rounded-lg px-3 py-2 text-left text-sm ${tab === k ? "bg-[var(--color-marigold)] text-[var(--color-ink-dark)] font-bold" : ""}`}>{l}</button>)}
         <a href="/" target="_blank" className="px-3 py-2 text-sm">সাইট দেখুন ↗</a>
         <button onClick={out} className="px-3 py-2 text-left text-sm">লগআউট</button>

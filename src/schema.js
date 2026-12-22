@@ -5,7 +5,7 @@ const title = T("title", "শিরোনাম"), image = T("image", "ছবি
 const status = T("status", "অবস্থা", "select", ["Upcoming", "Ongoing", "Completed"]);
 const program = [image, title, text, details, category, status, T("registration", "রেজিস্ট্রেশন অবস্থা"), date, T("deadline", "শেষ তারিখ", "date"), url, T("featured", "হোমে দেখাও", "check"), ...base];
 export const SCHEMA = {
-  settings: ["ওয়েবসাইট, হিরো ও যোগাযোগ", [T("heroTitle", "হিরো শিরোনাম"), T("heroText", "হিরো বিবরণ", "textarea"), T("heroImage", "হিরো ব্যাকগ্রাউন্ড", "image"), T("logo", "লোগো", "image"), T("exploreText", "প্রোগ্রাম বাটনের লেখা"), T("joinText", "Join বাটনের লেখা"), T("footerText", "ফুটার পরিচিতি", "textarea"), T("email", "ইমেইল"), T("phone", "ফোন"), T("facebook", "Facebook"), T("youtube", "YouTube"), T("otherSocial", "অন্যান্য লিংক"), T("seoDescription", "সার্চ বিবরণ (SEO)", "textarea"), T("texts", "মেনু/বাটন/শিরোনামের লেখা বদল (প্রতি লাইনে: পুরনো=নতুন)", "textarea")]],
+  settings: ["ওয়েবসাইট, হিরো ও যোগাযোগ", [T("heroTitle", "হিরো শিরোনাম"), T("heroText", "হিরো বিবরণ", "textarea"), T("heroImage", "হিরো ব্যাকগ্রাউন্ড", "image"), T("marquee", "চলমান ফিতার শব্দ (কমা দিয়ে)"), T("logo", "লোগো", "image"), T("exploreText", "প্রোগ্রাম বাটনের লেখা"), T("joinText", "Join বাটনের লেখা"), T("footerText", "ফুটার পরিচিতি", "textarea"), T("email", "ইমেইল"), T("phone", "ফোন"), T("facebook", "Facebook"), T("youtube", "YouTube"), T("otherSocial", "অন্যান্য লিংক"), T("seoDescription", "সার্চ বিবরণ (SEO)", "textarea"), T("texts", "মেনু/বাটন/শিরোনামের লেখা বদল (প্রতি লাইনে: পুরনো=নতুন)", "textarea")]],
   sections: ["হোম সেকশন", [T("key", "কী (বদলাবেন না)"), title, ...base]],
   posters: ["ফ্লোটিং পোস্টার", [image, title, text, url, T("program", "সংশ্লিষ্ট প্রোগ্রাম"), T("duration", "সেকেন্ড", "number"), ...base]],
   courses: ["কোর্স", program], competitions: ["প্রতিযোগিতা", program],
@@ -16,6 +16,8 @@ export const SCHEMA = {
   hall: ["হল অফ ফেম ও অর্জন", [image, T("title", "নাম"), T("designation", "অর্জন"), category, T("year", "সাল"), text, ...base]],
   stats: ["পরিসংখ্যান", [title, T("value", "সংখ্যা"), ...base]],
   challenges: ["ডেইলি ব্রেইন চ্যালেঞ্জ", [T("title", "প্রশ্ন"), T("options", "অপশন (প্রতি লাইনে একটি)", "textarea"), T("answer", "সঠিক উত্তর (হুবহু)"), T("details", "ব্যাখ্যা", "textarea"), category, date, ...base]],
+  quizzes: ["গেম অ্যারেনার কুইজ", [T("title", "প্রশ্ন"), T("options", "অপশন (প্রতি লাইনে একটি)", "textarea"), T("answer", "সঠিক উত্তর (হুবহু)"), T("details", "ব্যাখ্যা", "textarea"), category, ...base]],
+  resources: ["একাডেমিক সহায়তা", [image, title, text, details, category, url, ...base]],
   facts: ["ফ্যাক্ট অফ দ্য ডে", [text, date, ...base]],
   topics: ["ব্রেইনস্টর্মিং টপিক", [title, category, ...base]],
   faq: ["FAQ", [T("title", "প্রশ্ন"), T("details", "উত্তর", "textarea"), ...base]],
