@@ -116,6 +116,24 @@ function admin_(b) {
   const c = b.collection, isSuper = me.role === "super";
   if (b.action === "logout") { CacheService.getScriptCache().remove("s_" + b.token); return true; }
   if (["save", "delete", "reorder"].indexOf(b.action) >= 0) CacheService.getScriptCache().remove("public");
+  if (b.action === "changePassword") {
+    const cache = CacheService.getScriptCache(), k = "pw_" + me.id, n = Number(cache.get(k) || 0);
+    if (n >= 5) throw new Error("অনেকবার ভুল হয়েছে, ১৫ মিনিট পরে চেষ্টা করুন");
+    if (me.hash !== hash_(b.oldPassword, me.salt)) { cache.put(k, String(n + 1), 900); throw new Error("বর্তমান পাসওয়ার্ড ভুল"); }
+    if (String(b.newPassword || "").length < 8) throw new Error("পাসওয়ার্ড কমপক্ষে ৮ অক্ষর");
+    put_("admins", makeAdmin_(me, b.newPassword)); log_(me, "নিজের পাসওয়ার্ড বদলেছেন");
+    return true;
+  }
+  if (b.action === "file") {
+    if (!isSuper && me.role !== "admin") throw new Error("অনুমতি নেই");
+    const sub = list_("submissions").find(x => x.id === b.id);
+    const m = sub && String(sub.values[b.label]).match(/\/d\/([\w-]+)/);
+    if (!m) throw new Error("ফাইল পাওয়া যায়নি");
+    const file = DriveApp.getFileById(m[1]), folder = folder_("Agrodut Applications").getId(), parents = file.getParents();
+    if (!parents.hasNext() || parents.next().getId() !== folder) throw new Error("অনুমতি নেই");
+    const blob = file.getBlob();
+    return { type: blob.getContentType(), name: file.getName(), data: Utilities.base64Encode(blob.getBytes()) };
+  }
   if (b.action === "upload") {
     if (!/^image\/(jpeg|png|webp)$/.test(b.mimeType) || b.base64.length > 4e6) throw new Error("শুধু ছবি, সর্বোচ্চ ৩ MB");
     const folder = folder_("Agrodut Website Images");

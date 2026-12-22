@@ -83,7 +83,7 @@ summary::-webkit-details-marker { display:none; } nav summary { list-style:none;
 .rv { opacity:0; transform:translateY(36px); transition:opacity .7s, transform .7s; } .rv.on { opacity:1; transform:none; }
 .ag-marquee { overflow:hidden; background:var(--color-marigold); color:var(--color-ink-dark); }
 .ag-marquee div { display:flex; width:max-content; animation:ag-scroll 28s linear infinite; }
-.ag-marquee span { padding:.6rem 1.6rem; font-weight:700; white-space:nowrap; } .ag-marquee span::after { content:"✦"; margin-left:3rem; }
+.ag-marquee span { padding:.6rem 1.6rem; font-weight:700; white-space:nowrap; } .ag-marquee span::after { content:""; display:inline-block; width:.5rem; height:.5rem; border-radius:50%; background:currentColor; vertical-align:middle; margin-left:3rem; }
 @keyframes ag-scroll { to { transform:translateX(-50%) } }
 .ag-tile { position:relative; overflow:hidden; display:block; height:100%; background:white; border:2px solid var(--color-ink); border-radius:1.25rem; padding:1.5rem; box-shadow:6px 6px 0 var(--accent); transition:.25s; }
 .ag-tile:hover { translate:-3px -3px; box-shadow:12px 12px 0 var(--accent); }
@@ -135,3 +135,9 @@ body, .bg-white, .ag-tile, .input, header { transition:background-color .4s, col
 ::view-transition-old(root), ::view-transition-new(root) { animation:none; mix-blend-mode:normal; }
 ::view-transition-new(root) { animation:th-wipe .6s ease-in-out; }
 @keyframes th-wipe { from { clip-path:circle(0 at var(--tx,90%) var(--ty,5%)) } to { clip-path:circle(150% at var(--tx,90%) var(--ty,5%)) } }
+
+/* জুম বন্ধ; ছোট ইনপুটে iPhone-এর অটো-জুমও বন্ধ */
+html, body { touch-action:pan-x pan-y; -webkit-text-size-adjust:100%; }
+input, select, textarea { font-size:16px !important; }
+.ag-ring span svg { display:block; }
+@media (max-width:420px) { header .th { scale:.85; margin:0 -.25rem; } }

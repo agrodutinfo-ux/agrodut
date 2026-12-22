@@ -31,6 +31,26 @@ export function Login() {
   );
 }
 
+function PasswordForm({ run, busy }) {
+  const [f, setF] = useState({}), [msg, setMsg] = useState("");
+  async function save(e) {
+    e.preventDefault(); setMsg("");
+    if (f.newPassword !== f.again) return setMsg("নতুন পাসওয়ার্ড দুটো মেলেনি");
+    if (await run({ action: "changePassword", oldPassword: f.oldPassword, newPassword: f.newPassword })) { e.target.reset(); setF({}); setMsg("✓ পাসওয়ার্ড বদলানো হয়েছে"); }
+  }
+  return <form onSubmit={save} className="max-w-sm space-y-3 rounded-2xl bg-white p-4">
+    {[["oldPassword", "বর্তমান পাসওয়ার্ড"], ["newPassword", "নতুন পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)"], ["again", "নতুন পাসওয়ার্ড আবার"]].map(([k, l]) => <label key={k} className="block text-sm font-bold">{l}<input className="input" type="password" required minLength={k === "oldPassword" ? undefined : 8} onChange={(e) => setF({ ...f, [k]: e.target.value })} /></label>)}
+    <button className={btn} disabled={busy}>পাসওয়ার্ড বদলান</button>{msg && <p role="status">{msg}</p>}
+  </form>;
+}
+
+function Attachment({ run, id, label }) {
+  const [f, setF] = useState(null), [busy, setBusy] = useState(false);
+  if (!f) return <button type="button" disabled={busy} className={btn} onClick={async () => { setBusy(true); setF(await run({ action: "file", id, label })); setBusy(false); }}>{busy ? "আনা হচ্ছে…" : "ফাইল দেখুন"}</button>;
+  const src = `data:${f.type};base64,${f.data}`;
+  return <span className="block">{f.type.startsWith("image/") && <img src={src} alt={label} className="my-2 max-h-72 rounded-xl" />}<a href={src} download={f.name} className="underline">ডাউনলোড</a></span>;
+}
+
 export default function Admin() {
   const s = session(), nav = useNavigate();
   const [tab, setTab] = useState("dash"), [rows, setRows] = useState(null), [edit, setEdit] = useState(null), [q, setQ] = useState(""), [busy, setBusy] = useState(false), [counts, setCounts] = useState({});
@@ -47,6 +67,7 @@ export default function Admin() {
   const load = async () => {
     const id = ++seq.current;
     setRows(null);
+    if (tab === "password") return setRows([]);
     if (tab === "dash") {
       const d = await call().catch(() => ({}));
       const subs = s.role === "editor" ? [] : (await run({ action: "list", collection: "submissions" })) || [];
@@ -95,7 +116,7 @@ export default function Admin() {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv" })); a.download = tab + ".csv"; a.click();
   }
-  const menu = [["dash", "ড্যাশবোর্ড"], ...(s.role !== "editor" ? [["join", "Join আবেদন"], ["contact", "যোগাযোগ বার্তা"], ["newsletter", "নিউজলেটার তালিকা"]] : []), ...Object.entries(SCHEMA).filter(([k]) => k !== "admins" || s.role === "super").map(([k, v]) => [k, v[0]]), ...(s.role === "super" ? [["logs", "অ্যাক্টিভিটি লগ"]] : [])];
+  const menu = [["dash", "ড্যাশবোর্ড"], ...(s.role !== "editor" ? [["join", "Join আবেদন"], ["contact", "যোগাযোগ বার্তা"], ["newsletter", "নিউজলেটার তালিকা"]] : []), ["password", "আমার পাসওয়ার্ড"], ...Object.entries(SCHEMA).filter(([k]) => k !== "admins" || s.role === "super").map(([k, v]) => [k, v[0]]), ...(s.role === "super" ? [["logs", "অ্যাক্টিভিটি লগ"]] : [])];
   const shown = (rows || []).filter((r) => JSON.stringify(r).toLowerCase().includes(q.toLowerCase()));
 
   return (
@@ -109,7 +130,8 @@ export default function Admin() {
       <main className="flex-1 space-y-4 p-4">
         {busy && <p className="text-sm font-bold text-[var(--color-marigold-dark)]">অপেক্ষা করুন…</p>}
         {tab === "dash" && <div className="grid grid-cols-2 gap-3 md:grid-cols-4">{Object.entries(counts).map(([k, v]) => <div key={k} className="rounded-2xl bg-white p-4"><b className="text-2xl">{v ?? 0}</b><p>{k}</p></div>)}</div>}
-        {tab !== "dash" && !edit && <div className="flex gap-2"><input className="input" placeholder="খুঁজুন…" value={q} onChange={(e) => setQ(e.target.value)} />{fields && !(tab === "settings" && (rows === null || rows.length)) && <button className={btn} onClick={() => setEdit({ active: true })}>+ নতুন</button>}{isSub && rows?.length > 0 && <button className={btn} onClick={exportCsv}>CSV</button>}</div>}
+        {tab === "password" && <PasswordForm run={run} busy={busy} />}
+        {tab !== "dash" && tab !== "password" && !edit && <div className="flex gap-2"><input className="input" placeholder="খুঁজুন…" value={q} onChange={(e) => setQ(e.target.value)} />{fields && !(tab === "settings" && (rows === null || rows.length)) && <button className={btn} onClick={() => setEdit({ active: true })}>+ নতুন</button>}{isSub && rows?.length > 0 && <button className={btn} onClick={exportCsv}>CSV</button>}</div>}
         {edit ? (
           <form onSubmit={(e) => { e.preventDefault(); save(edit); }} className="max-w-2xl space-y-3 rounded-2xl bg-white p-4">
             {fields.map(({ k, l, t, o }) => <label key={k} className="block text-sm font-bold">{l}
@@ -122,10 +144,10 @@ export default function Admin() {
             </label>)}
             <button className={btn} disabled={busy}>সেভ</button> {!["fields", "admins", "sections"].includes(tab) && <button type="button" onClick={preview} className="px-3 font-bold">প্রিভিউ</button>} <button type="button" onClick={() => setEdit(null)} className="px-3">বাতিল</button>
           </form>
-        ) : rows === null ? <Loader /> : shown.length === 0 ? <p>কোনো তথ্য নেই।</p> : shown.map((r) => (
+        ) : tab === "password" ? null : rows === null ? <Loader /> : shown.length === 0 ? <p>কোনো তথ্য নেই।</p> : shown.map((r) => (
           <div key={r.id} className="flex flex-wrap items-center gap-3 rounded-xl bg-white p-3">
             {r.values ? <>
-              <details className="flex-1"><summary>{Object.values(r.values)[0]} · {new Date(r.createdAt).toLocaleString("bn-BD")}</summary>{Object.entries(r.values).map(([k, v]) => <p key={k} className="whitespace-pre-wrap"><b>{k}:</b> {v}</p>)}</details>
+              <details className="flex-1"><summary>{Object.values(r.values)[0]} · {new Date(r.createdAt).toLocaleString("bn-BD")}</summary>{Object.entries(r.values).map(([k, v]) => <div key={k} className="whitespace-pre-wrap"><b>{k}:</b> {String(v).startsWith("https://drive.google.com/") ? <Attachment run={run} id={r.id} label={k} /> : v}</div>)}</details>
               {tab !== "dash" && <><select value={r.status} onChange={(e) => save({ ...r, status: e.target.value })}>{STATUS.map((x) => <option key={x}>{x}</option>)}</select><button onClick={() => remove(r.id)} className="text-[var(--color-redpen)]">মুছুন</button></>}
             </> : <>
               <span className="flex-1">{r.title || r.label || r.username || r.heroTitle || r.text || r.slug}{r.active === false && " (লুকানো)"}</span>

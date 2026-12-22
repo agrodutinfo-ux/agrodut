@@ -1,3 +1,4 @@
+import { FlaskConical, Rocket, Brain, Ruler, Globe, Lightbulb, Trophy, BookOpen, Zap, Orbit } from "lucide-react";
 import { Celebrate } from "./Fx";
 import { useEffect, useState } from "react";
 
@@ -15,6 +16,8 @@ const RAW = `গণিত|১ থেকে ১০০ পর্যন্ত স�
 ICT|CPU-এর পূর্ণরূপ কী?|Central Processing Unit|Computer Personal Unit|Central Program Utility|Control Power Unit
 ICT|১ বাইট সমান কত বিট?|৮|৪|১৬|১০২৪`;
 const DEFAULTS = RAW.split("\n").map((l) => { const [category, title, ...options] = l.split("|"); return { category, title, options, answer: options[0] }; });
+const FACES = { FlaskConical, Rocket, Brain, Ruler, Globe, Lightbulb, Trophy, BookOpen };
+const Big = ({ icon: I }) => <I size={60} strokeWidth={1.4} className="mx-auto text-[var(--color-marigold)]" />;
 const mix = (a) => [...a].sort(() => Math.random() - 0.5);
 const big = "rounded-full bg-[var(--color-marigold)] px-7 py-3 font-bold text-[var(--color-ink-dark)] transition hover:scale-105";
 
@@ -28,11 +31,11 @@ function Quiz({ pool }) {
     if (!left) return setPick("");
     const t = setTimeout(() => setLeft(left - 1), 1000); return () => clearTimeout(t);
   }, [q, pick, left]);
-  if (!list) return <div className="text-center"><p className="text-6xl">🧠</p><p className="my-3">একটা বিষয় বেছে নাও — প্রতি প্রশ্নে ২০ সেকেন্ড</p><div className="flex flex-wrap justify-center gap-3">{cats.map((c) => <button key={c} className={big} onClick={() => start(c)}>{c}</button>)}</div></div>;
-  if (!q) return <div className="text-center">{score > 0 && <Celebrate text={score >= list.length * 0.7 ? "🏆 অসাধারণ! অভিনন্দন" : "👏 ভালো চেষ্টা!"} />}<p className="text-6xl">🏆</p><p className="my-3 text-3xl font-bold">{score} / {list.length}</p><button className={big} onClick={() => setList(null)}>আবার খেলো</button></div>;
+  if (!list) return <div className="text-center"><Big icon={Brain} /><p className="my-3">একটা বিষয় বেছে নাও — প্রতি প্রশ্নে ২০ সেকেন্ড</p><div className="flex flex-wrap justify-center gap-3">{cats.map((c) => <button key={c} className={big} onClick={() => start(c)}>{c}</button>)}</div></div>;
+  if (!q) return <div className="text-center">{score > 0 && <Celebrate text={score >= list.length * 0.7 ? "অসাধারণ! অভিনন্দন" : "ভালো চেষ্টা!"} />}<Big icon={Trophy} /><p className="my-3 text-3xl font-bold">{score} / {list.length}</p><button className={big} onClick={() => setList(null)}>আবার খেলো</button></div>;
   return (
     <div key={i} className="ag-page space-y-3 text-center">
-      <p className="flex justify-between text-sm"><span>প্রশ্ন {i + 1}/{list.length} · {q.category}</span><span>⭐ {score} · ⏱ {left}</span></p>
+      <p className="flex justify-between text-sm"><span>প্রশ্ন {i + 1}/{list.length} · {q.category}</span><span>স্কোর {score} · সময় {left}</span></p>
       <div className="ar-bar"><i style={{ width: left * 5 + "%" }} /></div>
       <h3 className="py-2 text-xl font-bold">{q.title}</h3>
       {q.options.map((o, n) => <button key={o} style={{ animationDelay: n * 80 + "ms" }} disabled={pick !== null} className={`ar-opt ${pick !== null && o === q.answer ? "ok" : pick === o ? "no" : ""}`} onClick={() => { setPick(o); if (o === q.answer) setScore(score + 1); }}>{o}</button>)}
@@ -47,12 +50,12 @@ function Sprint() {
   const [left, setLeft] = useState(null), [q, setQ] = useState(make), [v, setV] = useState(""), [score, setScore] = useState(0);
   useEffect(() => { if (!left) return; const t = setTimeout(() => setLeft(left - 1), 1000); return () => clearTimeout(t); }, [left]);
   const type = (e) => { const x = e.target.value; setV(x); if (x !== "" && Number(x) === q.ans) { setScore(score + 1); setQ(make()); setV(""); } };
-  if (!left) return <div className="text-center"><p className="text-6xl">⚡</p>{left === 0 && score > 0 && <Celebrate text={"⚡ দারুণ! স্কোর " + score} />}{left === 0 && <p className="text-3xl font-bold">স্কোর: {score}</p>}<p className="my-3">৪৫ সেকেন্ডে যত পারো অঙ্ক করো</p><button className={big} onClick={() => { setScore(0); setQ(make()); setV(""); setLeft(45); }}>শুরু</button></div>;
-  return <div className="space-y-4 text-center"><p>⏱ {left} · ⭐ {score}</p><div className="ar-bar"><i style={{ width: (left / 45) * 100 + "%" }} /></div><p className="text-5xl font-bold">{q.text}</p><input autoFocus inputMode="text" aria-label="উত্তর" className="input !w-40 text-center text-2xl text-[var(--color-text)]" value={v} onChange={type} /><br /><button className="text-sm underline" onClick={() => { setQ(make()); setV(""); }}>বাদ দাও</button></div>;
+  if (!left) return <div className="text-center"><Big icon={Zap} />{left === 0 && score > 0 && <Celebrate text={"দারুণ! স্কোর " + score} />}{left === 0 && <p className="text-3xl font-bold">স্কোর: {score}</p>}<p className="my-3">৪৫ সেকেন্ডে যত পারো অঙ্ক করো</p><button className={big} onClick={() => { setScore(0); setQ(make()); setV(""); setLeft(45); }}>শুরু</button></div>;
+  return <div className="space-y-4 text-center"><p>সময় {left} · স্কোর {score}</p><div className="ar-bar"><i style={{ width: (left / 45) * 100 + "%" }} /></div><p className="text-5xl font-bold">{q.text}</p><input autoFocus inputMode="text" aria-label="উত্তর" className="input !w-40 text-center text-2xl text-[var(--color-text)]" value={v} onChange={type} /><br /><button className="text-sm underline" onClick={() => { setQ(make()); setV(""); }}>বাদ দাও</button></div>;
 }
 
 function Memory() {
-  const deal = () => mix(["🔬", "🚀", "🧠", "📐", "🌍", "💡", "🏆", "📚"].flatMap((e) => [e, e]));
+  const deal = () => mix(Object.keys(FACES).flatMap((e) => [e, e]));
   const [cards, setCards] = useState(deal), [open, setOpen] = useState([]), [done, setDone] = useState([]), [moves, setMoves] = useState(0);
   useEffect(() => {
     if (open.length < 2) return;
@@ -60,7 +63,7 @@ function Memory() {
     const t = setTimeout(() => { if (cards[a] === cards[b]) setDone((d) => [...d, a, b]); setOpen([]); }, 700); return () => clearTimeout(t);
   }, [open, cards]);
   const flip = (i) => { if (open.length < 2 && !open.includes(i) && !done.includes(i)) { setOpen([...open, i]); if (open.length) setMoves(moves + 1); } };
-  return <div className="mx-auto max-w-sm space-y-3 text-center">{done.length === 16 && <Celebrate text="🃏 অভিনন্দন! সব মিলিয়ে ফেলেছ" />}<p>চাল: {moves}</p><div className="grid grid-cols-4 gap-2">{cards.map((e, i) => { const up = open.includes(i) || done.includes(i); return <button key={i} aria-label={up ? e : "উল্টানো কার্ড"} onClick={() => flip(i)} className={`ar-card ${up ? "up" : ""}`}><span>{up ? e : "✦"}</span></button>; })}</div><button className={big} onClick={() => { setCards(deal()); setOpen([]); setDone([]); setMoves(0); }}>নতুন করে</button></div>;
+  return <div className="mx-auto max-w-sm space-y-3 text-center">{done.length === 16 && <Celebrate text="অভিনন্দন! সব মিলিয়ে ফেলেছ" />}<p>চাল: {moves}</p><div className="grid grid-cols-4 gap-2">{cards.map((e, i) => { const up = open.includes(i) || done.includes(i); return <button key={i} aria-label={up ? e : "উল্টানো কার্ড"} onClick={() => flip(i)} className={`ar-card ${up ? "up" : ""}`}><span>{up ? (() => { const I = FACES[e]; return <I size={32} className="text-[#0f3d3e]" />; })() : <Orbit />}</span></button>; })}</div><button className={big} onClick={() => { setCards(deal()); setOpen([]); setDone([]); setMoves(0); }}>নতুন করে</button></div>;
 }
 
 export default function Arena({ extra = [] }) {
@@ -68,7 +71,7 @@ export default function Arena({ extra = [] }) {
   const added = extra.map((q) => ({ ...q, options: (q.options || "").split("\n").map((o) => o.trim()).filter(Boolean), answer: (q.answer || "").trim() })).filter((q) => q.options.includes(q.answer));
   return (
     <div className="ar mx-auto max-w-2xl">
-      <div className="mb-6 flex flex-wrap justify-center gap-2">{[["quiz", "🧠 কুইজ"], ["sprint", "⚡ ম্যাথ স্প্রিন্ট"], ["memory", "🃏 মেমোরি"]].map(([k, l]) => <button key={k} onClick={() => setTab(k)} className={`ar-tab ${tab === k ? "on" : ""}`}>{l}</button>)}</div>
+      <div className="mb-6 flex flex-wrap justify-center gap-2">{[["quiz", "কুইজ"], ["sprint", "ম্যাথ স্প্রিন্ট"], ["memory", "মেমোরি"]].map(([k, l]) => <button key={k} onClick={() => setTab(k)} className={`ar-tab ${tab === k ? "on" : ""}`}>{l}</button>)}</div>
       {tab === "quiz" ? <Quiz pool={[...added, ...DEFAULTS]} /> : tab === "sprint" ? <Sprint /> : <Memory />}
     </div>
   );

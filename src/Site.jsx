@@ -3,21 +3,23 @@ import { Link, NavLink, useLocation } from "react-router-dom";
 import { Celebrate, Progress, Reveal, Count, Marquee, Pillars, Journey, Cta } from "./Fx";
 import Arena from "./Arena";
 import ThemeToggle from "./Theme";
+import { BookOpen, Trophy, Handshake, Microscope, Megaphone, Camera, Orbit, Mail, Rocket, Lock, ScrollText, Gamepad2, Satellite, Ruler, Laptop, Globe, Menu, ArrowUp, X } from "lucide-react";
+import { createPortal } from "react-dom";
 import Loader from "./components/Loader";
 import { Install, Share } from "./App_Extras";
 import { call, img, safeLink, sorted } from "./lib/api";
 import { fileToDataUrl } from "./lib/image";
 
 const EMPTY = Object.fromEntries("settings sections posters courses competitions members events notices gallery hall stats challenges facts topics faq partners pages fields quizzes resources".split(" ").map((k) => [k, []]));
-const NAV = [["/", "Home"], ["/competitions", "Competitions"], ["/courses", "Courses"], ["/resources", "Academic Help"], ["/arena", "🎮 Arena"], ["/members", "Members"], ["/events", "Events"], ["/notices", "Notices"], ["/gallery", "Gallery"], ["/about", "About Us"], ["/contact", "Contact"]];
+const NAV = [["/", "Home"], ["/competitions", "Competitions"], ["/courses", "Courses"], ["/resources", "Academic Help"], ["/arena", "Arena"], ["/members", "Members"], ["/events", "Events"], ["/notices", "Notices"], ["/gallery", "Gallery"], ["/about", "About Us"], ["/contact", "Contact"]];
 let TEXT = {};
 const t = (x) => TEXT[x] || x;
 const btn = "inline-block rounded-full bg-[var(--color-marigold)] px-5 py-2 font-display font-bold text-[var(--color-ink-dark)] transition hover:brightness-110 disabled:opacity-50";
 const Pic = ({ src, alt, className }) => src ? <img src={img(src)} alt={alt || ""} loading="lazy" className={className} onError={(e) => (e.target.style.visibility = "hidden")} /> : null;
 const Ext = ({ href, children, className }) => safeLink(href) ? <a href={href} target="_blank" rel="noreferrer" className={className}>{children}</a> : <div className={className}>{children}</div>;
-const Grid = ({ children }) => <div className="flex flex-wrap justify-center gap-6">{[children].flat().filter(Boolean).map((c, i) => <Reveal key={c.key || i} delay={(i % 3) * 100} className="w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]">{c}</Reveal>)}</div>;
-const ICONS = { arena: "🎮", resources: "📖", courses: "📚", competitions: "🏆", members: "🤝", events: "🔬", notices: "📢", gallery: "📸", about: "🪐", contact: "✉️", join: "🚀", privacy: "🔒", terms: "📜" };
-const Empty = () => <div className="py-14 text-center"><p className="text-6xl">🛰️</p><p className="mt-3 font-display text-xl font-bold">{t("নতুন কিছু আসছে, সাথেই থাকো!")}</p></div>;
+const Grid = ({ children }) => <div className="flex flex-wrap justify-center gap-6">{[children].flat().filter(Boolean).map((c, i) => <Reveal key={c.key || i} delay={(i % 3) * 100} className="[&>*]:h-full w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]">{c}</Reveal>)}</div>;
+const ICONS = { arena: Gamepad2, resources: BookOpen, courses: BookOpen, competitions: Trophy, members: Handshake, events: Microscope, notices: Megaphone, gallery: Camera, about: Orbit, contact: Mail, join: Rocket, privacy: Lock, terms: ScrollText };
+const Empty = () => <div className="py-14 text-center"><Satellite size={56} className="mx-auto text-[var(--color-marigold)]" /><p className="mt-3 font-display text-xl font-bold">{t("নতুন কিছু আসছ, সাথেই থাকো!")}</p></div>;
 
 function Photos({ list, className }) {
   const [at, setAt] = useState(null), n = list.length;
@@ -28,10 +30,10 @@ function Photos({ list, className }) {
   }, [at, n]);
   return <>
     <div className={className}>{list.map((p, i) => <button key={i} onClick={() => setAt(i)}><Pic src={p.src} alt={p.title} className="aspect-square w-full rounded-xl object-cover" /></button>)}</div>
-    {at !== null && list[at] && <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-3 bg-black/90 p-4 text-white">
+    {at !== null && list[at] && createPortal(<div onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" className="fixed inset-0 z-[60] flex flex-col items-center justify-center gap-3 bg-black/90 p-4 text-white">
       <Pic src={list[at].src} alt={list[at].title} className="max-h-[75vh] max-w-full object-contain" /><p>{list[at].title}</p>
-      <div className="flex gap-8 text-3xl"><button aria-label="আগের" onClick={() => setAt((at + n - 1) % n)}>‹</button><button aria-label="বন্ধ" onClick={() => setAt(null)}>✕</button><button aria-label="পরের" onClick={() => setAt((at + 1) % n)}>›</button></div>
-    </div>}
+      <div className="flex gap-8 text-3xl"><button aria-label="আগের" onClick={() => setAt((at + n - 1) % n)}>‹</button><button aria-label="বন্ধ" onClick={() => setAt(null)}><X /></button><button aria-label="পরের" onClick={() => setAt((at + 1) % n)}>›</button></div>
+    </div>, document.body)}
   </>;
 }
 
@@ -61,18 +63,30 @@ function Newsletter() {
 const daysLeft = (d) => Math.round((new Date(d) - new Date(new Date().toLocaleDateString("en-CA"))) / 864e5);
 
 function Card({ x, label }) {
+  const [more, setMore] = useState(false);
+  const meta = [x.designation, x.category, x.status, x.registration, x.date, x.year, x.location].filter(Boolean).join(" · ");
+  const long = x.details || (x.text || "").length > 90 || meta.length > 60 || (x.title || "").length > 45;
+  const link = safeLink(x.url) && <Ext href={x.url} className={btn}>{t(label || "দেখুন")}</Ext>;
   return (
-    <article className="overflow-hidden rounded-3xl border border-[var(--color-paper-line)] bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
-      <Pic src={x.image} alt={x.title} className="aspect-[4/3] w-full object-cover" />
-      <div className="space-y-2 p-5">
-        <p className="text-xs font-bold text-[var(--color-marigold-dark)]">{[x.designation, x.category, x.status, x.registration, x.date, x.year, x.location].filter(Boolean).join(" · ")}</p>
-        <h3 className="font-display text-xl font-bold">{x.title}</h3>
-        <p className="text-sm">{x.text}</p>
-        {x.photos && <Photos className="grid grid-cols-4 gap-2" list={x.photos.split("\n").filter(Boolean).map((src) => ({ src, title: x.title }))} />}
-        {x.deadline && <p className="text-sm">{t("শেষ তারিখ")}: {x.deadline}{daysLeft(x.deadline) >= 0 && <b className="ml-2 rounded-full bg-[var(--color-marigold)] px-2 py-0.5">{daysLeft(x.deadline) ? daysLeft(x.deadline).toLocaleString("bn-BD") + " দিন বাকি" : "আজই শেষ দিন"}</b>}</p>}
-        {x.details && <details><summary className="cursor-pointer text-sm font-bold">বিস্তারিত</summary><p className="whitespace-pre-wrap text-sm">{x.details}</p></details>}
-        {safeLink(x.url) && <Ext href={x.url} className={btn}>{t(label || "দেখুন")}</Ext>}
+    <article className="flex h-full flex-col overflow-hidden rounded-3xl border border-[var(--color-paper-line)] bg-white text-center shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
+      {x.image ? <Pic src={x.image} alt={x.title} className="aspect-[4/3] w-full object-cover" /> : <div className="grid aspect-[4/3] w-full place-items-center bg-[var(--color-ink)]"><Orbit size={56} className="text-[var(--color-marigold)]" /></div>}
+      <div className="flex flex-1 flex-col items-center gap-2 p-5">
+        <p className="line-clamp-1 text-xs font-bold text-[var(--color-marigold-dark)]">{meta}</p>
+        <h3 className="line-clamp-2 min-h-[3.5rem] font-display text-xl font-bold">{x.title}</h3>
+        <p className="line-clamp-3 min-h-[3.75rem] text-sm leading-5">{x.text}</p>
+        {x.deadline && <p className="text-sm">{t("শেষ তারিখ")}: {x.deadline}{daysLeft(x.deadline) >= 0 && <b className="ml-2">{daysLeft(x.deadline) ? daysLeft(x.deadline).toLocaleString("bn-BD") + " দিন বাকি" : "আজই শেষ দিন"}</b>}</p>}
+        {x.photos && <Photos className="grid w-full grid-cols-4 gap-2" list={x.photos.split("\n").filter(Boolean).slice(0, 4).map((src) => ({ src, title: x.title }))} />}
+        <div className="mt-auto flex flex-wrap justify-center gap-2 pt-2">{long && <button className="rounded-full border-2 border-[var(--color-marigold)] px-4 py-2 text-sm font-bold" onClick={() => setMore(true)}>{t("আরও দেখুন")}</button>}{link}</div>
       </div>
+      {more && createPortal(<div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={() => setMore(false)}>
+        <div className="max-h-[85vh] w-full max-w-lg space-y-3 overflow-y-auto rounded-3xl bg-[var(--color-paper)] p-6 text-center" onClick={(e) => e.stopPropagation()}>
+          <Pic src={x.image} alt={x.title} className="mx-auto max-h-64 rounded-2xl object-contain" />
+          <h3 className="font-display text-2xl font-bold">{x.title}</h3><p className="text-sm font-bold">{meta}</p>
+          <p className="whitespace-pre-wrap break-words">{x.text}</p><p className="whitespace-pre-wrap break-words">{x.details}</p>
+          {x.photos && <Photos className="grid grid-cols-3 gap-2" list={x.photos.split("\n").filter(Boolean).map((src) => ({ src, title: x.title }))} />}
+          <button className={btn} onClick={() => setMore(false)}>{t("বন্ধ করুন")}</button>
+        </div>
+      </div>, document.body)}
     </article>
   );
 }
@@ -141,6 +155,7 @@ function Form({ d, form }) {
         return (
           <label key={f.id} className="block font-bold">{f.label}{f.required && " *"}
             {f.help && <small className="block font-normal">{f.help}</small>}
+            {f.type === "file" && v[f.label] && (v[f.label].type.startsWith("image/") ? <img src={`data:${v[f.label].type};base64,${v[f.label].data}`} alt="প্রিভিউ" className="mx-auto my-2 max-h-48 rounded-2xl border" /> : <span className="my-2 block text-sm">{v[f.label].name}</span>)}
             {f.type === "file" ? <input type="file" className="input" required={f.required} accept="image/jpeg,image/png,application/pdf" onChange={(e) => {
               const file = e.target.files[0];
               if (!file) return setV((o) => ({ ...o, [f.label]: undefined }));
@@ -169,7 +184,7 @@ function Listing({ items, label }) {
   const list = items.filter((x) => (!cat || [x.category, x.status, x.featured && "Featured"].includes(cat)) && `${x.title} ${x.text} ${x.details}`.toLowerCase().includes(q.toLowerCase()));
   return (
     <div className="space-y-4">
-      <input className="input mx-auto block !max-w-xl !rounded-full text-center" placeholder="🔍 খুঁজুন…" value={q} onChange={(e) => setQ(e.target.value)} />
+      <input className="input mx-auto block !max-w-xl !rounded-full text-center" placeholder="খুঁজুন…" value={q} onChange={(e) => setQ(e.target.value)} />
       <div className="flex flex-wrap justify-center gap-2">{["", ...chips].map((c) => <button key={c} onClick={() => setCat(c)} className={`rounded-full border px-3 py-1 text-sm ${cat === c ? "bg-[var(--color-ink)] text-white" : ""}`}>{c || "সব"}</button>)}</div>
       {list.length ? <Grid>{list.map((x) => <Card key={x.id} x={x} label={label} />)}</Grid> : <Empty />}
     </div>
@@ -197,13 +212,13 @@ function Home({ d, s }) {
       <section className="ag-hero px-4 py-14 md:py-20" style={s.heroImage ? { backgroundImage: `linear-gradient(#0a2b2cd9,#0f3d3ed9),url(${img(s.heroImage)})` } : {}}>
         <div className="relative mx-auto grid max-w-6xl items-center gap-10 text-center md:grid-cols-[1.2fr_1fr] md:text-left">
           <div className="ag-in">
-            <p className="font-display font-bold text-[var(--color-marigold)]">✦ {t("অগ্রদূত | AGRODUT")}</p>
+            <p className="font-display font-bold text-[var(--color-marigold)]">{t("অগ্রদূত | AGRODUT")}</p>
             <h1 className="mt-3 text-4xl font-extrabold leading-tight md:text-6xl">{s.heroTitle || "তোমার শিখনে সর্বক্ষণ"}</h1>
             <p className="mt-5 max-w-xl text-lg opacity-90">{s.heroText || "স্বপ্ন থেকে সাফল্যের যাত্রা"}</p>
             <div className="mt-8 flex flex-wrap justify-center gap-3 md:justify-start"><Link to="/courses" className={btn + " hover:scale-105"}>{s.exploreText || "Explore Programs"}</Link><Link to="/join" className="rounded-full border-2 px-5 py-2 font-bold transition hover:bg-white hover:text-[var(--color-ink)]">{s.joinText || "Join Agrodut"}</Link></div>
           </div>
           <div className="ag-orbit">
-            <div className="ag-ring">{[["🔬", "-4%", "42%"], ["📐", "42%", "88%"], ["💻", "88%", "42%"], ["🌍", "42%", "-4%"]].map(([e, top, left]) => <span key={e} style={{ top, left }}>{e}</span>)}</div>
+            <div className="ag-ring">{[[Microscope, "-4%", "42%"], [Ruler, "42%", "88%"], [Laptop, "88%", "42%"], [Globe, "42%", "-4%"]].map(([I, top, left]) => <span key={top + left} style={{ top, left }}><I size={24} className="text-[#0f3d3e]" /></span>)}</div>
             <img src={s.logo ? img(s.logo) : "/images/logo.jpg"} alt="অগ্রদূত" />
           </div>
         </div>
@@ -211,7 +226,7 @@ function Home({ d, s }) {
       <Marquee text={s.marquee || "অলিম্পিয়াড, কুইজ, প্রতিযোগিতা, বিতর্ক ও উদ্ভাবন, একাডেমিক সহায়তা, তোমার শিখনে সর্বক্ষণ"} />
       <div className="mx-auto max-w-6xl space-y-20 px-4 py-16">
         <Pillars t={t} />
-        <Reveal><div className="ar text-center"><p className="text-5xl">🎮</p><h2 className="mt-2 text-3xl font-extrabold">{t("অগ্রদূত গেম অ্যারেনা")}</h2><p className="my-3">{t("কুইজ, ম্যাথ স্প্রিন্ট আর মেমোরি গেম। খেলতে খেলতে শেখো।")}</p><Link to="/arena" className={btn + " hover:scale-105"}>{t("এখনই খেলো")}</Link></div></Reveal>
+        <Reveal><div className="ar text-center"><Gamepad2 size={52} className="mx-auto text-[var(--color-marigold)]" /><h2 className="mt-2 text-3xl font-extrabold">{t("অগ্রদূত গেম অ্যারেনা")}</h2><p className="my-3">{t("কুইজ, ম্যাথ স্প্রিন্ট আর মেমোরি গেম — খেলতে খেলতে শেখো।")}</p><Link to="/arena" className={btn + " hover:scale-105"}>{t("এখনই খেলো")}</Link></div></Reveal>
         {sorted(d.sections).map((sec) => blocks[sec.key] ? <section key={sec.id}><Reveal className="mb-8 text-center"><h2 className="ag-head text-3xl font-extrabold">{t(sec.title)}</h2></Reveal>{blocks[sec.key]}</section> : null)}
         <Journey t={t} />
         <Reveal><Install t={t} /></Reveal>
@@ -252,16 +267,16 @@ export default function Site() {
   return (
     <div className="flex min-h-screen flex-col font-body">
       <header className="sticky top-0 z-40 border-b border-[var(--color-paper-line)] bg-[var(--color-paper)]/95 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-3">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-3 py-3 sm:gap-3">
           <Link to="/" className="mr-auto flex items-center gap-2 font-display font-bold"><img src={s.logo ? img(s.logo) : "/images/logo.jpg"} alt="" className="h-10 w-10 rounded-full" />অগ্রদূত</Link>
           <ThemeToggle />
-          <Link to="/join" className={btn + " text-sm xl:order-last"}>{t("Join Agrodut")}</Link>
-          <button className="text-2xl xl:hidden" aria-label="মেনু" aria-expanded={open} onClick={() => setOpen(!open)}>☰</button>
+          <Link to="/join" className={btn + " whitespace-nowrap !px-3 text-sm xl:order-last"}>{t("Join Agrodut")}</Link>
+          <button className="text-2xl xl:hidden" aria-label="মেনু" aria-expanded={open} onClick={() => setOpen(!open)}><Menu /></button>
           <nav className={`${open ? "flex" : "hidden"} w-full flex-col gap-3 text-sm font-bold xl:flex xl:w-auto xl:flex-row`}>{NAV.filter((x) => !["/competitions", "/courses", "/resources"].includes(x[0])).map(([to, l], i) => <Fragment key={to}>{i === 1 && <details key={pathname} className="relative"><summary className="cursor-pointer">{t("Programs")}</summary><div className="flex flex-col gap-2 rounded-xl bg-white p-3 xl:absolute xl:shadow-lg"><NavLink to="/competitions">{t("Competitions")}</NavLink><NavLink to="/courses">{t("Courses")}</NavLink><NavLink to="/resources">{t("Academic Help")}</NavLink></div></details>}<NavLink key={to} to={to} end className={({ isActive }) => (isActive ? "text-[var(--color-marigold-dark)] underline underline-offset-8" : "")}>{t(l)}</NavLink></Fragment>)}</nav>
         </div>
       </header>
-      <main className="flex-1">{err && !ready && <p className="p-4 text-center">{err} <button className="underline" onClick={load}>আবার চেষ্টা</button></p>}{key ? <><div className="ag-banner" key={key}><div className="ag-in relative"><b>{ICONS[key] || "🛰️"}</b><h1 className="text-4xl font-extrabold">{t(NAV.find((x) => x[0] === pathname)?.[1] || (key === "join" ? "Join Agrodut" : key === "privacy" ? "Privacy Policy" : key === "terms" ? "Terms" : "অগ্রদূত"))}</h1></div></div><div key={key} className="ag-page mx-auto max-w-6xl px-4 py-12">{ready || ["arena", "join", "contact"].includes(key) ? body : err ? null : <Loader />}</div></> : body}</main>
-      <button aria-label="উপরে যান" onClick={() => window.scrollTo({ top: 0 })} className="fixed bottom-4 right-4 z-30 h-11 w-11 rounded-full bg-[var(--color-ink)] text-xl text-white shadow-lg">↑</button>
+      <main className="flex-1">{err && !ready && <p className="p-4 text-center">{err} <button className="underline" onClick={load}>আবার চেষ্টা</button></p>}{key ? <><div className="ag-banner" key={"b-" + key}><div className="ag-in relative"><b>{(() => { const I = ICONS[key] || Satellite; return <I size={52} strokeWidth={1.5} className="mx-auto text-[var(--color-marigold)]" />; })()}</b><h1 className="text-4xl font-extrabold">{t(NAV.find((x) => x[0] === pathname)?.[1] || (key === "join" ? "Join Agrodut" : key === "privacy" ? "Privacy Policy" : key === "terms" ? "Terms" : "অগ্রদূত"))}</h1></div></div><div key={"c-" + key} className="ag-page mx-auto max-w-6xl px-4 py-12">{ready || ["arena", "join", "contact"].includes(key) ? body : err ? null : <Loader />}</div></> : body}</main>
+      <button aria-label="উপরে যান" onClick={() => window.scrollTo({ top: 0 })} className="fixed bottom-4 right-4 z-30 h-11 w-11 rounded-full bg-[var(--color-ink)] text-xl text-white shadow-lg"><ArrowUp className="mx-auto" /></button>
       <Share />
       <Progress />
       <footer className="space-y-2 bg-[var(--color-ink)] px-4 py-8 text-center text-sm text-white">
