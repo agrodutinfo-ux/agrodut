@@ -10,15 +10,15 @@ import { Install } from "./App_Extras";
 import { call, img, safeLink, sorted } from "./lib/api";
 import { fileToDataUrl } from "./lib/image";
 
-const EMPTY = Object.fromEntries("settings sections posters courses competitions members events notices gallery hall stats challenges facts topics faq partners pages fields quizzes resources".split(" ").map((k) => [k, []]));
-const NAV = [["/", "Home"], ["/competitions", "Competitions"], ["/courses", "Courses"], ["/resources", "Academic Help"], ["/arena", "Arena"], ["/members", "Members"], ["/events", "Events"], ["/notices", "Notices"], ["/gallery", "Gallery"], ["/about", "About Us"], ["/contact", "Contact"]];
+const EMPTY = Object.fromEntries("settings sections posters courses competitions members events notices gallery hall stats challenges facts topics faq partners pages fields quizzes resources works".split(" ").map((k) => [k, []]));
+const NAV = [["/", "Home"], ["/competitions", "Competitions"], ["/courses", "Courses"], ["/resources", "Academic Help"], ["/arena", "Arena"], ["/works", "Our Works"], ["/members", "Members"], ["/events", "Events"], ["/notices", "Notices"], ["/gallery", "Gallery"], ["/about", "About Us"], ["/contact", "Contact"]];
 let TEXT = {};
 const t = (x) => TEXT[x] || x;
 const btn = "inline-block rounded-full bg-[var(--color-marigold)] px-5 py-2 font-display font-bold text-[var(--color-ink-dark)] transition hover:brightness-110 disabled:opacity-50";
 const Pic = ({ src, alt, className }) => src ? <img src={img(src)} alt={alt || ""} loading="lazy" className={className} onError={(e) => (e.target.style.visibility = "hidden")} /> : null;
 const Ext = ({ href, children, className }) => safeLink(href) ? <a href={href} target="_blank" rel="noreferrer" className={className}>{children}</a> : <div className={className}>{children}</div>;
 const Grid = ({ children }) => <div className="flex flex-wrap justify-center gap-6">{[children].flat().filter(Boolean).map((c, i) => <Reveal key={c.key || i} delay={(i % 3) * 100} className="[&>*]:h-full w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]">{c}</Reveal>)}</div>;
-const ICONS = { arena: Gamepad2, resources: BookOpen, courses: BookOpen, competitions: Trophy, members: Handshake, events: Microscope, notices: Megaphone, gallery: Camera, about: Orbit, contact: Mail, join: Rocket, privacy: Lock, terms: ScrollText };
+const ICONS = { works: Trophy, arena: Gamepad2, resources: BookOpen, courses: BookOpen, competitions: Trophy, members: Handshake, events: Microscope, notices: Megaphone, gallery: Camera, about: Orbit, contact: Mail, join: Rocket, privacy: Lock, terms: ScrollText };
 const Empty = () => <div className="py-14 text-center"><Satellite size={56} className="mx-auto text-[var(--color-marigold)]" /><p className="mt-3 font-display text-xl font-bold">{t("নতুন কিছু আসছে, সাথেই থাকো!")}</p></div>;
 
 function Photos({ list, className }) {
@@ -63,7 +63,7 @@ function Socials({ s, big }) {
 function Card({ x, label }) {
   const [more, setMore] = useState(false);
   const meta = [x.designation, x.category, x.status, x.registration, x.date, x.year, x.location].filter(Boolean).join(" · ");
-  const long = x.details || (x.text || "").length > 90 || meta.length > 60 || (x.title || "").length > 45;
+  const long = x.details || (x.photos || "").split("\n").filter(Boolean).length > 4 || (x.text || "").length > 90 || meta.length > 60 || (x.title || "").length > 45;
   const link = safeLink(x.url) && <Ext href={x.url} className={btn}>{t(label || "দেখুন")}</Ext>;
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-3xl border border-[var(--color-paper-line)] bg-white text-center shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
@@ -212,7 +212,7 @@ function Home({ d, s }) {
           <div className="ag-in">
             <p className="font-display font-bold text-[var(--color-marigold)]">{t("অগ্রদূত | AGRODUT")}</p>
             <h1 className="mt-3 text-4xl font-extrabold leading-tight md:text-6xl">{s.heroTitle || "তোমার শিখনে সর্বক্ষণ"}</h1>
-            <p className="mt-5 max-w-xl text-lg opacity-90">{s.heroText || "স্বপ্ন থেকে সাফল্যের যাত্রা"}</p>
+            <p className="mt-5 max-w-xl text-lg opacity-90">{s.heroText || "স্বপ্ন থেকে সাফল্যের যাত্রা!"}</p>
             <div className="mt-8 flex flex-wrap justify-center gap-3 md:justify-start"><Link to="/courses" className={btn + " hover:scale-105"}>{s.exploreText || "Explore Programs"}</Link><Link to="/join" className="rounded-full border-2 px-5 py-2 font-bold transition hover:bg-[var(--color-marigold)] hover:text-[var(--color-ink-dark)]">{s.joinText || "Join Agrodut"}</Link></div>
           </div>
           <div className="ag-orbit">
@@ -226,6 +226,7 @@ function Home({ d, s }) {
         <Pillars t={t} />
         <Reveal><div className="ar text-center"><Gamepad2 size={52} className="mx-auto text-[var(--color-marigold)]" /><h2 className="mt-2 text-3xl font-extrabold">{t("অগ্রদূত গেম অ্যারেনা")}</h2><p className="my-3">{t("কুইজ, ম্যাথ স্প্রিন্ট আর মেমোরি গেম — খেলতে খেলতে শেখো।")}</p><Link to="/arena" className={btn + " hover:scale-105"}>{t("এখনই খেলো")}</Link></div></Reveal>
         {sorted(d.sections).map((sec) => blocks[sec.key] ? <section key={sec.id}><Reveal className="mb-8 text-center"><h2 className="ag-head text-3xl font-extrabold">{t(sec.title)}</h2></Reveal>{blocks[sec.key]}</section> : null)}
+        {d.works?.some((x) => x.featured) && <section><Reveal className="mb-8 text-center"><h2 className="ag-head text-3xl font-extrabold">{t("আমাদের কাজ")}</h2></Reveal>{cards(sorted(d.works.filter((x) => x.featured)))}<p className="mt-4 text-center font-bold underline"><Link to="/works">{t("View All")} →</Link></p></section>}
         <Journey t={t} />
         <Reveal><Install t={t} /></Reveal>
         <Cta t={t} />
@@ -255,6 +256,7 @@ export default function Site() {
   const navLink = ([to, l]) => <NavLink key={to} to={to} end className={({ isActive }) => (isActive ? "text-[var(--color-marigold-dark)] underline underline-offset-8" : "")}>{t(l)}</NavLink>;
   if (!key) body = <Home d={d} s={s} />;
   else if (["courses", "competitions", "members", "events", "notices"].includes(key)) body = <Listing key={key} items={sorted(d[key])} label={key === "courses" ? "কোর্স দেখুন" : key === "competitions" ? "প্রতিযোগিতা দেখুন" : ""} />;
+  else if (key === "works") body = <Listing key={key} items={sorted(d.works)} label="লিংক দেখুন" />;
   else if (key === "arena") body = <Arena extra={d.quizzes} />;
   else if (key === "resources") body = <Listing key={key} items={sorted(d.resources)} label="পড়ো" />;
   else if (key === "gallery") body = <div className="space-y-8">{[...new Set(d.gallery.map((x) => x.category || "অন্যান্য"))].map((c) => <section key={c}><h2 className="mb-3 font-display text-xl font-bold">{c}</h2><Photos className="grid grid-cols-2 gap-3 md:grid-cols-4" list={sorted(d.gallery).filter((x) => (x.category || "অন্যান্য") === c).map((x) => ({ src: x.image, title: x.title }))} /></section>)}</div>;

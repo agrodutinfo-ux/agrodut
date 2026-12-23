@@ -9,6 +9,7 @@ export const SCHEMA = {
   sections: ["হোম সেকশন", [T("key", "কী (বদলাবেন না)"), title, ...base]],
   posters: ["ফ্লোটিং পোস্টার", [image, title, text, url, T("program", "সংশ্লিষ্ট প্রোগ্রাম"), T("duration", "সেকেন্ড", "number"), ...base]],
   courses: ["কোর্স", program], competitions: ["প্রতিযোগিতা", program],
+  works: ["আমাদের কাজ", [T("image", "পোস্টার / প্রধান ছবি", "image"), title, text, T("details", "বিস্তারিত (About)", "textarea"), category, date, T("location", "স্থান"), url, T("photos", "আরও ছবি", "images"), T("featured", "হোমে দেখাও", "check"), ...base]],
   members: ["সদস্য", [image, T("title", "পূর্ণ নাম"), T("designation", "পদবি"), category, text, details, url, T("featured", "হোমে দেখাও", "check"), ...base]],
   events: ["ইভেন্ট", [image, title, text, details, date, T("location", "স্থান"), T("photos", "ইভেন্টের ছবি", "images"), category, status, url, ...base]],
   notices: ["নোটিশ", [title, details, date, category, image, T("url", "সংযুক্তি লিংক"), T("featured", "পিন করুন", "check"), ...base]],

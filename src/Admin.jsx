@@ -109,7 +109,7 @@ export default function Admin() {
   }
   function preview() {
     localStorage.setItem("agrodut_preview", JSON.stringify({ collection, item: { ...edit, id: edit.id || "preview", active: true } }));
-    const path = ["courses", "competitions", "members", "events", "notices", "gallery", "resources"].includes(tab) ? tab : tab === "pages" ? edit.slug || "about" : tab === "quizzes" ? "arena" : "";
+    const path = ["courses", "competitions", "members", "events", "notices", "gallery", "resources", "works"].includes(tab) ? tab : tab === "pages" ? edit.slug || "about" : tab === "quizzes" ? "arena" : "";
     window.open(`/${path}?preview`, "_blank");
   }
   async function importDefaults() {

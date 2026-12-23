@@ -1,5 +1,5 @@
 // অগ্রদূত API — Google Sheet-এর Apps Script। প্রথমে একবার setup() চালান।
-const COLS = ["settings","sections","posters","courses","competitions","members","events","notices","gallery","hall","stats","challenges","facts","topics","faq","partners","pages","fields","quizzes","resources"];
+const COLS = ["settings","sections","posters","courses","competitions","members","events","notices","gallery","hall","stats","challenges","facts","topics","faq","partners","pages","fields","quizzes","resources","works"];
 const PRIVATE = ["submissions","admins","logs"];
 const SEC = [["posters","পোস্টার"],["featured","বিশেষ প্রোগ্রাম"],["stats","এক নজরে অগ্রদূত"],["team","আমাদের টিম"],["events","আসন্ন ইভেন্ট"],["notices","সর্বশেষ নোটিশ"],["corner","ইন্টার‌্যাক্টিভ কর্নার"],["hall","হল অফ ফেম"],["partners","সহযোগী"],["faq","সাধারণ জিজ্ঞাসা"]];
 
