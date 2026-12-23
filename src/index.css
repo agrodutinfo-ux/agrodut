@@ -141,3 +141,10 @@ html, body { touch-action:pan-x pan-y; -webkit-text-size-adjust:100%; }
 input, select, textarea { font-size:16px !important; }
 .ag-ring span svg { display:block; }
 @media (max-width:420px) { header .th { scale:.85; margin:0 -.25rem; } }
+
+/* হিরোর লেখা: লাইট থিমে কালো, ডার্ক থিমে সাদা */
+.ag-hero { --hero-veil:#ffffffd9; color:#111; background:radial-gradient(60rem 30rem at 85% -10%,#d98e0440,transparent 60%),radial-gradient(44rem 28rem at -5% 110%,#2b4f9e33,transparent 60%),linear-gradient(160deg,#fffdf6,#eef4f1 55%,#e6eefb); }
+.ag-hero::before { filter:invert(1); opacity:.5; }
+.ag-ring { border-color:#8886; }
+:root[data-theme="dark"] .ag-hero { --hero-veil:#0a2b2cd9; color:#fff; background-image:radial-gradient(60rem 30rem at 85% -10%,#d98e046b,transparent 60%),radial-gradient(44rem 28rem at -5% 110%,#2b4f9ea6,transparent 60%),linear-gradient(160deg,#0a2b2c,#0f3d3e 55%,#123f56); }
+:root[data-theme="dark"] .ag-hero::before { filter:none; opacity:1; }

@@ -80,9 +80,9 @@ function folder_(n) { const it = DriveApp.getFoldersByName(n); return it.hasNext
 function log_(me, text) { sheet_("logs").appendRow([Utilities.getUuid(), JSON.stringify({ title: me.username + " — " + text, createdAt: new Date().toISOString() })]); }
 
 function submit_(b) {
-  if (["join","contact","newsletter"].indexOf(b.form) < 0) throw new Error("ভুল ফর্ম");
+  if (["join","contact"].indexOf(b.form) < 0) throw new Error("ভুল ফর্ম");
   const values = {}, files = [];
-  const fields = b.form === "newsletter" ? [{ label: "ইমেইল", type: "email", required: true }] : list_("fields").filter(f => f.form === b.form && f.active !== false);
+  const fields = list_("fields").filter(f => f.form === b.form && f.active !== false);
   fields.forEach(f => {
     if (f.type === "file") {
       const x = (b.values || {})[f.label];

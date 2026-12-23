@@ -4,6 +4,7 @@ import ThemeToggle from "./Theme";
 import Loader from "./components/Loader";
 import { call, img } from "./lib/api";
 import { fileToDataUrl, compressImage } from "./lib/image";
+import { DEFAULTS } from "./Arena";
 import { SCHEMA } from "./schema";
 
 const BASE = "/system-3212/admin-panel";
@@ -22,6 +23,7 @@ export function Login() {
   return (
     <form onSubmit={go} className="mx-auto mt-24 max-w-sm space-y-3 p-4">
       <h1 className="font-display text-2xl font-bold">অগ্রদূত অ্যাডমিন</h1>
+      <img src="/images/logo.png" alt="" className="h-20 w-20 rounded-full" />
       <ThemeToggle />
       <input className="input" placeholder="ইউজারনেম" required onChange={(e) => setF({ ...f, username: e.target.value })} />
       <input className="input" type="password" placeholder="পাসওয়ার্ড" required onChange={(e) => setF({ ...f, password: e.target.value })} />
@@ -53,7 +55,7 @@ function Attachment({ run, id, label }) {
 
 export default function Admin() {
   const s = session(), nav = useNavigate();
-  const [tab, setTab] = useState("dash"), [rows, setRows] = useState(null), [edit, setEdit] = useState(null), [q, setQ] = useState(""), [busy, setBusy] = useState(false), [counts, setCounts] = useState({});
+  const [tab, setTab] = useState(() => window.location.hash.slice(1) || "dash"), [rows, setRows] = useState(null), [edit, setEdit] = useState(null), [q, setQ] = useState(""), [busy, setBusy] = useState(false), [counts, setCounts] = useState({});
   const out = () => { call({ action: "logout", token: s.token }).catch(() => {}); sessionStorage.removeItem("agrodut_admin"); nav(BASE + "/login"); };
   const run = async (body) => {
     setBusy(true);
@@ -61,7 +63,7 @@ export default function Admin() {
     catch (x) { if (x.message === "SESSION") out(); else alert(x.message); }
     finally { setBusy(false); }
   };
-  const isSub = ["join", "contact", "newsletter"].includes(tab);
+  const isSub = ["join", "contact"].includes(tab);
   const collection = isSub ? "submissions" : tab;
   const seq = useRef(0);
   const load = async () => {
@@ -80,6 +82,7 @@ export default function Admin() {
   };
   useEffect(() => { const m = document.createElement("meta"); m.name = "robots"; m.content = "noindex"; document.head.appendChild(m); return () => m.remove(); }, []);
   useEffect(() => { if (s) { setEdit(null); setQ(""); load(); } }, [tab]);
+  useEffect(() => { window.history.replaceState(window.history.state, "", "#" + tab); }, [tab]);
   if (!s) return <Navigate to={BASE + "/login"} replace />;
 
   const fields = SCHEMA[tab]?.[1];
@@ -109,6 +112,12 @@ export default function Admin() {
     const path = ["courses", "competitions", "members", "events", "notices", "gallery", "resources"].includes(tab) ? tab : tab === "pages" ? edit.slug || "about" : tab === "quizzes" ? "arena" : "";
     window.open(`/${path}?preview`, "_blank");
   }
+  async function importDefaults() {
+    const have = new Set(rows.map((r) => r.title));
+    for (const [i, q] of DEFAULTS.filter((q) => !have.has(q.title)).entries())
+      if (!(await run({ action: "save", collection: "quizzes", item: { ...q, options: q.options.join("\n"), order: rows.length + i + 1, active: true } }))) break;
+    load();
+  }
   function exportCsv() {
     const cell = (v) => `"${String(v ?? "").replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`;
     const keys = [...new Set(rows.flatMap((r) => Object.keys(r.values)))];
@@ -116,7 +125,7 @@ export default function Admin() {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv" })); a.download = tab + ".csv"; a.click();
   }
-  const menu = [["dash", "ড্যাশবোর্ড"], ...(s.role !== "editor" ? [["join", "Join আবেদন"], ["contact", "যোগাযোগ বার্তা"], ["newsletter", "নিউজলেটার তালিকা"]] : []), ["password", "আমার পাসওয়ার্ড"], ...Object.entries(SCHEMA).filter(([k]) => k !== "admins" || s.role === "super").map(([k, v]) => [k, v[0]]), ...(s.role === "super" ? [["logs", "অ্যাক্টিভিটি লগ"]] : [])];
+  const menu = [["dash", "ড্যাশবোর্ড"], ...(s.role !== "editor" ? [["join", "Join আবেদন"], ["contact", "যোগাযোগ বার্তা"]] : []), ["password", "আমার পাসওয়ার্ড"], ...Object.entries(SCHEMA).filter(([k]) => k !== "admins" || s.role === "super").map(([k, v]) => [k, v[0]]), ...(s.role === "super" ? [["logs", "অ্যাক্টিভিটি লগ"]] : [])];
   const shown = (rows || []).filter((r) => JSON.stringify(r).toLowerCase().includes(q.toLowerCase()));
 
   return (
@@ -132,11 +141,13 @@ export default function Admin() {
         {tab === "dash" && <div className="grid grid-cols-2 gap-3 md:grid-cols-4">{Object.entries(counts).map(([k, v]) => <div key={k} className="rounded-2xl bg-white p-4"><b className="text-2xl">{v ?? 0}</b><p>{k}</p></div>)}</div>}
         {tab === "password" && <PasswordForm run={run} busy={busy} />}
         {tab !== "dash" && tab !== "password" && !edit && <div className="flex gap-2"><input className="input" placeholder="খুঁজুন…" value={q} onChange={(e) => setQ(e.target.value)} />{fields && !(tab === "settings" && (rows === null || rows.length)) && <button className={btn} onClick={() => setEdit({ active: true })}>+ নতুন</button>}{isSub && rows?.length > 0 && <button className={btn} onClick={exportCsv}>CSV</button>}</div>}
+        {tab === "quizzes" && !edit && rows && <button className={btn} disabled={busy} onClick={importDefaults}>ডিফল্ট প্রশ্নগুলো আনুন (এডিট করার জন্য)</button>}
         {edit ? (
           <form onSubmit={(e) => { e.preventDefault(); save(edit); }} className="max-w-2xl space-y-3 rounded-2xl bg-white p-4">
             {fields.map(({ k, l, t, o }) => <label key={k} className="block text-sm font-bold">{l}
               {t === "textarea" ? <textarea className="input" rows="4" value={edit[k] || ""} onChange={(e) => set(k, e.target.value)} />
               : t === "images" ? <><textarea className="input" rows="3" placeholder="প্রতি লাইনে একটি Drive লিংক" value={edit[k] || ""} onChange={(e) => set(k, e.target.value)} /><input type="file" accept="image/*" multiple onChange={(e) => uploadMany(k, [...e.target.files])} /></>
+              : k === "answer" ? <select className="input" required value={edit[k] || ""} onChange={(e) => set(k, e.target.value)}><option value="">অপশন থেকে বাছুন</option>{(edit.options || "").split("\n").map((x) => x.trim()).filter(Boolean).map((x, i) => <option key={i}>{x}</option>)}</select>
               : t === "check" ? <input type="checkbox" className="ml-2" checked={!!edit[k]} onChange={(e) => set(k, e.target.checked)} />
               : t === "select" ? <select className="input" required value={edit[k] || ""} onChange={(e) => set(k, e.target.value)}><option value="">বাছুন</option>{o.map((x) => <option key={x}>{x}</option>)}</select>
               : t === "image" ? <><input className="input" placeholder="Drive লিংক" value={edit[k] || ""} onChange={(e) => set(k, e.target.value)} /><input type="file" accept="image/*" onChange={(e) => upload(k, e.target.files[0])} />{edit[k] && <img src={img(edit[k])} alt="প্রিভিউ" className="mt-2 h-32 rounded-lg object-contain" />}</>

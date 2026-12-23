@@ -15,7 +15,7 @@ const RAW = `গণিত|১ থেকে ১০০ পর্যন্ত স�
 সাধারণ জ্ঞান|বাংলাদেশের জাতীয় পাখি কোনটি?|দোয়েল|ময়না|শালিক|কোকিল
 ICT|CPU-এর পূর্ণরূপ কী?|Central Processing Unit|Computer Personal Unit|Central Program Utility|Control Power Unit
 ICT|১ বাইট সমান কত বিট?|৮|৪|১৬|১০২৪`;
-const DEFAULTS = RAW.split("\n").map((l) => { const [category, title, ...options] = l.split("|"); return { category, title, options, answer: options[0] }; });
+export const DEFAULTS = RAW.split("\n").map((l) => { const [category, title, ...options] = l.split("|"); return { category, title, options, answer: options[0] }; });
 const FACES = { FlaskConical, Rocket, Brain, Ruler, Globe, Lightbulb, Trophy, BookOpen };
 const Big = ({ icon: I }) => <I size={60} strokeWidth={1.4} className="mx-auto text-[var(--color-marigold)]" />;
 const mix = (a) => [...a].sort(() => Math.random() - 0.5);
@@ -31,7 +31,7 @@ function Quiz({ pool }) {
     if (!left) return setPick("");
     const t = setTimeout(() => setLeft(left - 1), 1000); return () => clearTimeout(t);
   }, [q, pick, left]);
-  if (!list) return <div className="text-center"><Big icon={Brain} /><p className="my-3">একটা বিষয় বেছে নাও — প্রতি প্রশ্নে ২০ সেকেন্ড</p><div className="flex flex-wrap justify-center gap-3">{cats.map((c) => <button key={c} className={big} onClick={() => start(c)}>{c}</button>)}</div></div>;
+  if (!list) return <div className="text-center"><Big icon={Brain} /><p className="my-3">একটা বিষয় বেছে নাও। প্রতি প্রশ্নে সময় ২০ সেকেন্ড</p><div className="flex flex-wrap justify-center gap-3">{cats.map((c) => <button key={c} className={big} onClick={() => start(c)}>{c}</button>)}</div></div>;
   if (!q) return <div className="text-center">{score > 0 && <Celebrate text={score >= list.length * 0.7 ? "অসাধারণ! অভিনন্দন" : "ভালো চেষ্টা!"} />}<Big icon={Trophy} /><p className="my-3 text-3xl font-bold">{score} / {list.length}</p><button className={big} onClick={() => setList(null)}>আবার খেলো</button></div>;
   return (
     <div key={i} className="ag-page space-y-3 text-center">
@@ -72,7 +72,7 @@ export default function Arena({ extra = [] }) {
   return (
     <div className="ar mx-auto max-w-2xl">
       <div className="mb-6 flex flex-wrap justify-center gap-2">{[["quiz", "কুইজ"], ["sprint", "ম্যাথ স্প্রিন্ট"], ["memory", "মেমোরি"]].map(([k, l]) => <button key={k} onClick={() => setTab(k)} className={`ar-tab ${tab === k ? "on" : ""}`}>{l}</button>)}</div>
-      {tab === "quiz" ? <Quiz pool={[...added, ...DEFAULTS]} /> : tab === "sprint" ? <Sprint /> : <Memory />}
+      {tab === "quiz" ? <Quiz pool={added.length ? added : DEFAULTS} /> : tab === "sprint" ? <Sprint /> : <Memory />}
     </div>
   );
 }
