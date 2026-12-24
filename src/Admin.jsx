@@ -149,7 +149,7 @@ export default function Admin() {
               : t === "images" ? <><textarea className="input" rows="3" placeholder="প্রতি লাইনে একটি Drive লিংক" value={edit[k] || ""} onChange={(e) => set(k, e.target.value)} /><input type="file" accept="image/*" multiple onChange={(e) => uploadMany(k, [...e.target.files])} /></>
               : k === "answer" ? <select className="input" required value={edit[k] || ""} onChange={(e) => set(k, e.target.value)}><option value="">অপশন থেকে বাছুন</option>{(edit.options || "").split("\n").map((x) => x.trim()).filter(Boolean).map((x, i) => <option key={i}>{x}</option>)}</select>
               : t === "check" ? <input type="checkbox" className="ml-2" checked={!!edit[k]} onChange={(e) => set(k, e.target.checked)} />
-              : t === "select" ? <select className="input" required value={edit[k] || ""} onChange={(e) => set(k, e.target.value)}><option value="">বাছুন</option>{o.map((x) => <option key={x}>{x}</option>)}</select>
+              : t === "select" ? <select className="input" required={!["season", "intensity"].includes(k)} value={edit[k] || ""} onChange={(e) => set(k, e.target.value)}><option value="">বাছুন</option>{o.map((x) => <option key={x}>{x}</option>)}</select>
               : t === "image" ? <><input className="input" placeholder="Drive লিংক" value={edit[k] || ""} onChange={(e) => set(k, e.target.value)} /><input type="file" accept="image/*" onChange={(e) => upload(k, e.target.files[0])} />{edit[k] && <img src={img(edit[k])} alt="প্রিভিউ" className="mt-2 h-32 rounded-lg object-contain" />}</>
               : <input className="input" type={t} value={edit[k] || ""} onChange={(e) => set(k, e.target.value)} />}
             </label>)}

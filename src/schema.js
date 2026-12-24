@@ -1,3 +1,4 @@
+import { MODES } from "./Season";
 // অ্যাডমিন মডিউল: [ফিল্ড, লেবেল, ধরন, অপশন]
 const T = (k, l, t = "text", o) => ({ k, l, t, o });
 const base = [T("order", "ক্রম", "number"), T("active", "দৃশ্যমান", "check")];
@@ -5,7 +6,7 @@ const title = T("title", "শিরোনাম"), image = T("image", "ছবি
 const status = T("status", "অবস্থা", "select", ["Upcoming", "Ongoing", "Completed"]);
 const program = [image, title, text, details, category, status, T("registration", "রেজিস্ট্রেশন অবস্থা"), date, T("deadline", "শেষ তারিখ", "date"), url, T("featured", "হোমে দেখাও", "check"), ...base];
 export const SCHEMA = {
-  settings: ["ওয়েবসাইট, হিরো ও যোগাযোগ", [T("heroTitle", "হিরো শিরোনাম"), T("heroText", "হিরো বিবরণ", "textarea"), T("heroImage", "হিরো ব্যাকগ্রাউন্ড", "image"), T("marquee", "চলমান ফিতার শব্দ (কমা দিয়ে)"), T("logo", "লোগো", "image"), T("exploreText", "প্রোগ্রাম বাটনের লেখা"), T("joinText", "Join বাটনের লেখা"), T("footerText", "ফুটার পরিচিতি", "textarea"), T("email", "ইমেইল"), T("phone", "ফোন"), T("facebook", "Facebook"), T("youtube", "YouTube"), T("otherSocial", "অন্যান্য লিংক"), T("seoDescription", "সার্চ বিবরণ (SEO)", "textarea"), T("texts", "মেনু/বাটন/শিরোনামের লেখা বদল (প্রতি লাইনে: পুরনো=নতুন)", "textarea")]],
+  settings: ["ওয়েবসাইট, হিরো ও যোগাযোগ", [T("heroTitle", "হিরো শিরোনাম"), T("heroText", "হিরো বিবরণ", "textarea"), T("heroImage", "হিরো ব্যাকগ্রাউন্ড", "image"), T("season", "ঋতুর সাজ (auto = তারিখ দেখে)", "select", MODES), T("intensity", "ঝরার পরিমাণ", "select", ["low", "medium", "high"]), T("eidDates", "ঈদের তারিখ (2027-03-10, ... কমা দিয়ে)"), T("daysBefore", "বিশেষ দিনের কত দিন আগে থেকে সাজ", "number"), T("marquee", "চলমান ফিতার শব্দ (কমা দিয়ে)"), T("logo", "লোগো", "image"), T("exploreText", "প্রোগ্রাম বাটনের লেখা"), T("joinText", "Join বাটনের লেখা"), T("footerText", "ফুটার পরিচিতি", "textarea"), T("email", "ইমেইল"), T("phone", "ফোন"), T("facebook", "Facebook"), T("youtube", "YouTube"), T("otherSocial", "অন্যান্য লিংক"), T("seoDescription", "সার্চ বিবরণ (SEO)", "textarea"), T("texts", "মেনু/বাটন/শিরোনামের লেখা বদল (প্রতি লাইনে: পুরনো=নতুন)", "textarea")]],
   sections: ["হোম সেকশন", [T("key", "কী (বদলাবেন না)"), title, ...base]],
   posters: ["ফ্লোটিং পোস্টার", [image, title, text, url, T("program", "সংশ্লিষ্ট প্রোগ্রাম"), T("duration", "সেকেন্ড", "number"), ...base]],
   courses: ["কোর্স", program], competitions: ["প্রতিযোগিতা", program],

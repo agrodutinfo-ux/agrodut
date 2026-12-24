@@ -56,7 +56,7 @@ export function Cta({ t }) {
 // লাল-নীল কাগজের ঝুরঝুরি ও অভিনন্দন (body-তে বসে, তাই পুরো স্ক্রিন জুড়ে পড়ে)
 export function Celebrate({ text = "অভিনন্দন! সঠিক হয়েছে" }) {
   const [on, setOn] = useState(true);
-  const [bits] = useState(() => Array.from({ length: 120 }, (_, i) => ({
+  const [bits] = useState(() => Array.from({ length: window.innerWidth < 640 ? 70 : 170 }, (_, i) => ({
     left: Math.random() * 100 + "vw", width: 6 + Math.random() * 7, height: 10 + Math.random() * 10,
     background: ["#e0362c", "#2563eb", "#e0362c", "#2563eb", "#d98e04", "#2f7a4f"][i % 6],
     animationDuration: 1.8 + Math.random() * 1.6 + "s", animationDelay: Math.random() * 0.6 + "s", "--x": Math.random() * 120 - 60 + "px",
@@ -66,10 +66,13 @@ export function Celebrate({ text = "অভিনন্দন! সঠিক হ�
 }
 
 export function Progress() {
-  const [w, setW] = useState(0);
+  const ref = useRef(null);
   useEffect(() => {
-    const f = () => setW((window.scrollY / Math.max(1, document.documentElement.scrollHeight - window.innerHeight)) * 100);
-    window.addEventListener("scroll", f, { passive: true }); return () => window.removeEventListener("scroll", f);
+    let id = 0;
+    const draw = () => { id = 0; if (ref.current) ref.current.style.transform = `scaleX(${window.scrollY / Math.max(1, document.documentElement.scrollHeight - window.innerHeight)})`; };
+    const f = () => { id ||= requestAnimationFrame(draw); };
+    draw(); window.addEventListener("scroll", f, { passive: true });
+    return () => { window.removeEventListener("scroll", f); cancelAnimationFrame(id); };
   }, []);
-  return <div className="ag-bar" style={{ width: w + "%" }} />;
+  return <div ref={ref} className="ag-bar w-full origin-left" />;
 }

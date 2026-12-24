@@ -5,6 +5,7 @@ import Arena from "./Arena";
 import ThemeToggle from "./Theme";
 import { Phone, Facebook, Youtube, Link as LinkIcon, BookOpen, Trophy, Handshake, Microscope, Megaphone, Camera, Orbit, Mail, Rocket, Lock, ScrollText, Gamepad2, Satellite, Ruler, Laptop, Globe, Menu, ArrowUp, X } from "lucide-react";
 import { createPortal } from "react-dom";
+import { Particles, Scene, modeFor } from "./Season";
 import Loader from "./components/Loader";
 import { Install } from "./App_Extras";
 import { call, img, safeLink, sorted } from "./lib/api";
@@ -223,6 +224,7 @@ function Home({ d, s }) {
       </section>
       <Marquee text={s.marquee || "অলিম্পিয়াড, কুইজ, প্রতিযোগিতা, বিতর্ক ও উদ্ভাবন, একাডেমিক সহায়তা, তোমার শিখনে সর্বক্ষণ"} />
       <div className="mx-auto max-w-6xl space-y-20 px-4 py-16">
+        <Scene mode={modeFor(s)} />
         <Pillars t={t} />
         <Reveal><div className="ar text-center"><Gamepad2 size={52} className="mx-auto text-[var(--color-marigold)]" /><h2 className="mt-2 text-3xl font-extrabold">{t("অগ্রদূত গেম অ্যারেনা")}</h2><p className="my-3">{t("কুইজ, ম্যাথ স্প্রিন্ট আর মেমোরি গেম — খেলতে খেলতে শেখো।")}</p><Link to="/arena" className={btn + " hover:scale-105"}>{t("এখনই খেলো")}</Link></div></Reveal>
         {sorted(d.sections).map((sec) => blocks[sec.key] ? <section key={sec.id}><Reveal className="mb-8 text-center"><h2 className="ag-head text-3xl font-extrabold">{t(sec.title)}</h2></Reveal>{blocks[sec.key]}</section> : null)}
@@ -237,6 +239,7 @@ function Home({ d, s }) {
 
 export default function Site() {
   const { pathname } = useLocation();
+  const [calm, setCalm] = useState(() => localStorage.getItem("agrodut_calm") === "1");
   const [d, setD] = useState(EMPTY), [ready, setReady] = useState(false), [err, setErr] = useState(""), [open, setOpen] = useState(false);
   const load = () => { setErr("");
     const preview = window.location.search.includes("preview");
@@ -267,7 +270,7 @@ export default function Site() {
   else body = <div className="py-16 text-center"><h2 className="font-display text-6xl font-bold">৪০৪</h2><p>পেজটি পাওয়া যায়নি।</p><Link to="/" className={btn}>হোমে ফিরুন</Link></div>;
   return (
     <div className="flex min-h-screen flex-col font-body">
-      <header className="sticky top-0 z-40 border-b border-[var(--color-paper-line)] bg-[var(--color-paper)]/95 backdrop-blur">
+      <header className="sticky top-0 z-40 border-b border-[var(--color-paper-line)] bg-[var(--color-paper)]">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-3 py-3 sm:gap-3">
           <Link to="/" className="mr-auto flex items-center gap-2 font-display font-bold"><img src={s.logo ? img(s.logo) : "/images/logo.png"} alt="" className="h-10 w-10 rounded-full" />অগ্রদূত</Link>
           <ThemeToggle />
@@ -281,11 +284,12 @@ export default function Site() {
       <main className="flex-1">{err && !ready && <p className="p-4 text-center">{err} <button className="underline" onClick={load}>আবার চেষ্টা</button></p>}{key ? <><div className="ag-banner" key={"b-" + key}><div className="ag-in relative"><b>{(() => { const I = ICONS[key] || Satellite; return <I size={52} strokeWidth={1.5} className="mx-auto text-[var(--color-marigold)]" />; })()}</b><h1 className="text-4xl font-extrabold">{t(NAV.find((x) => x[0] === pathname)?.[1] || (key === "join" ? "Join Agrodut" : key === "privacy" ? "Privacy Policy" : key === "terms" ? "Terms" : "অগ্রদূত"))}</h1></div></div><div key={"c-" + key} className="ag-page mx-auto max-w-6xl px-4 py-12">{ready || ["arena", "join", "contact"].includes(key) ? body : err ? null : <Loader />}</div></> : body}</main>
       <button aria-label="উপরে যান" onClick={() => window.scrollTo({ top: 0 })} className="fixed bottom-4 right-4 z-30 h-11 w-11 rounded-full bg-[var(--color-ink)] text-xl text-white shadow-lg"><ArrowUp className="mx-auto" /></button>
       <Progress />
+      {!calm && <Particles mode={modeFor(s)} level={s.intensity} home={!key} />}
       <footer className="bg-[var(--color-ink)] px-4 py-4 text-xs text-white">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 text-center md:flex-row">
           <p className="flex items-center gap-2"><img src={s.logo ? img(s.logo) : "/images/logo.png"} alt="" className="h-8 w-8 rounded-full object-cover" />{s.footerText || "তোমার শিখনে সর্বক্ষণ"}</p>
           <Socials s={s} />
-          <p className="flex flex-wrap justify-center gap-3"><Link to="/contact">Contact</Link><Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link><span>© ২০২৭ অগ্রদূত</span></p>
+          <p className="flex flex-wrap justify-center gap-3"><Link to="/contact">Contact</Link><Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link><button className="underline" onClick={() => { setCalm(!calm); localStorage.setItem("agrodut_calm", calm ? "0" : "1"); }}>{calm ? "সাজ চালু করো" : "সাজ বন্ধ করো"}</button><span>© ২০২৭ অগ্রদূত</span></p>
         </div>
       </footer>
     </div>

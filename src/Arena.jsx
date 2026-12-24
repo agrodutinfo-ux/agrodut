@@ -31,7 +31,7 @@ function Quiz({ pool }) {
     if (!left) return setPick("");
     const t = setTimeout(() => setLeft(left - 1), 1000); return () => clearTimeout(t);
   }, [q, pick, left]);
-  if (!list) return <div className="text-center"><Big icon={Brain} /><p className="my-3">একটা বিষয় বেছে নাও, প্রতি প্রশ্নে সময় ২০ সেকেন্ড</p><div className="flex flex-wrap justify-center gap-3">{cats.map((c) => <button key={c} className={big} onClick={() => start(c)}>{c}</button>)}</div></div>;
+  if (!list) return <div className="text-center"><Big icon={Brain} /><p className="my-3">একটা বিষয় বেছে নাও। প্রতি প্রশ্নে সময় ২০ সেকেন্ড</p><div className="flex flex-wrap justify-center gap-3">{cats.map((c) => <button key={c} className={big} onClick={() => start(c)}>{c}</button>)}</div></div>;
   if (!q) return <div className="text-center">{score > 0 && <Celebrate text={score >= list.length * 0.7 ? "অসাধারণ! অভিনন্দন" : "ভালো চেষ্টা!"} />}<Big icon={Trophy} /><p className="my-3 text-3xl font-bold">{score} / {list.length}</p><button className={big} onClick={() => setList(null)}>আবার খেলো</button></div>;
   return (
     <div key={i} className="ag-page space-y-3 text-center">
